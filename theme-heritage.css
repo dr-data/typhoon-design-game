@@ -206,12 +206,22 @@ h1 {
   background: var(--accent);
 }
 
-/* Pearl River Delta schematic */
+/* Pearl River Delta map */
 .korea-map,
-.region-map {
+.region-map,
+.track-map {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(108, 114, 120, 0.05);
+}
+
+.track-map {
+  height: 280px;
+}
+
+.track-map .leaflet-container {
+  height: 100%;
+  background: #f4f2ee;
 }
 
 .sea-grid {

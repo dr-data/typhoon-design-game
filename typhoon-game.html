@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ENSO Lab | Typhoon Design Game</title>
-  <meta name="description" content="Educational web game: pick typhoon environment cards, run a simulation, and learn Hong Kong region impact scores." />
+  <meta name="description" content="Pick typhoon environment cards, run a simulation, and explore Hong Kong region impact." />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="./typhoon-game.css" />
   <!-- Heritage theme: remove this line to return to the default dark theme -->
   <link rel="stylesheet" href="./theme-heritage.css" />
@@ -13,13 +14,9 @@
   <main class="app-shell">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero__copy">
-        <p class="eyebrow">ENSO Lab · G002 Simulator Module</p>
+        <p class="eyebrow">ENSO Lab · G002</p>
         <h1 id="page-title">Typhoon Design Game</h1>
-        <p class="hero__lead">
-          Choose typhoon environment cards, then run the result simulation.<br />
-          Predictions stay hidden until you press the button —<br />
-          then review Hong Kong region impact and step-by-step explanations.
-        </p>
+        <p class="hero__lead">Pick cards, run the sim, see Hong Kong impact.</p>
       </div>
 
       <aside class="hero__visual" aria-label="Current typhoon state visualization">
@@ -36,7 +33,7 @@
             <span class="eye"></span>
           </div>
           <div class="storm-readout">
-            <span>Simulation</span>
+            <span>Power</span>
             <strong id="powerValue">--</strong>
             <em id="powerLabel">Waiting</em>
           </div>
@@ -45,18 +42,16 @@
     </section>
 
     <section class="scenario-panel" aria-labelledby="scenario-title">
-      <div class="section-heading">
-        <span class="panel-kicker">Optional view</span>
-        <h2 id="scenario-title">Historical &amp; what-if cases</h2>
-        <p>Compare your choices with real storms and classroom hypotheticals. Load a case to pre-fill cards, or read-only to study the story.</p>
+      <div class="section-heading section-heading--compact">
+        <h2 id="scenario-title">Case studies <span class="panel-kicker">optional</span></h2>
       </div>
       <div class="scenario-tabs" role="tablist" aria-label="Scenario mode">
-        <button class="scenario-tab is-active" type="button" role="tab" aria-selected="true" data-scenario-mode="play">Your simulation</button>
+        <button class="scenario-tab is-active" type="button" role="tab" aria-selected="true" data-scenario-mode="play">Play</button>
         <button class="scenario-tab" type="button" role="tab" aria-selected="false" data-scenario-mode="historical">Historical</button>
         <button class="scenario-tab" type="button" role="tab" aria-selected="false" data-scenario-mode="hypothetical">What-if</button>
       </div>
       <div class="scenario-body">
-        <p class="scenario-intro" id="scenarioIntro">You are in free-play mode. Pick cards yourself and run the simulation when ready.</p>
+        <p class="scenario-intro" id="scenarioIntro" hidden></p>
         <div class="scenario-grid" id="scenarioGrid" hidden></div>
         <div class="scenario-detail" id="scenarioDetail" hidden></div>
       </div>
@@ -64,19 +59,15 @@
 
     <section class="dashboard" aria-label="Typhoon factor selection and simulation">
       <article class="factor-panel factor-panel--quiz">
-        <div class="section-heading">
-          <span class="panel-kicker">Environment card quiz</span>
-          <h2>Pick conditions that might reduce damage</h2>
-          <p>Each card does not reveal whether it strengthens or weakens the storm upfront.<br />Choose cards, then run the simulation in the panel on the right.</p>
+        <div class="section-heading section-heading--compact">
+          <h2>Environment cards</h2>
         </div>
-        <div class="factor-grid" id="quizList" aria-label="Typhoon environment quiz choices"></div>
+        <div class="factor-grid" id="quizList" aria-label="Typhoon environment choices"></div>
       </article>
 
       <article class="live-panel" aria-live="polite">
-        <div class="section-heading">
-          <span class="panel-kicker">Results panel</span>
-          <h2>Simulate after selecting</h2>
-          <p>Card picks alone do not update predictions. Press the button to see impact and explanations for your combination.</p>
+        <div class="section-heading section-heading--compact">
+          <h2>Simulation</h2>
         </div>
         <div class="simulation-actions" aria-label="Simulation controls">
           <button class="primary-action" id="simulateButton" type="button">Run simulation</button>
@@ -85,120 +76,81 @@
 
         <div class="metric-stack">
           <div class="metric-card">
-            <span>Typhoon power index</span>
-            <strong id="intensityMetric">Before simulation</strong>
+            <span>Power</span>
+            <strong id="intensityMetric">—</strong>
             <div class="meter"><i id="intensityMeter"></i></div>
           </div>
           <div class="metric-card">
-            <span>Hong Kong region impact</span>
-            <strong id="damageMetric">Before simulation</strong>
+            <span>HK impact</span>
+            <strong id="damageMetric">—</strong>
             <div class="meter meter--danger"><i id="damageMeter"></i></div>
           </div>
           <div class="metric-card metric-card--score">
-            <span>Learning score</span>
-            <strong id="scoreMetric">-- pts</strong>
-            <small>Run the simulation after selecting cards to see your score.</small>
+            <span>Score</span>
+            <strong id="scoreMetric">—</strong>
           </div>
         </div>
 
-        <div class="region-map" aria-label="Hong Kong region impact track diagram">
-          <svg viewBox="0 0 420 300" role="img" aria-labelledby="mapTitle mapDesc">
-            <title id="mapTitle">Simplified typhoon track near Hong Kong</title>
-            <desc id="mapDesc">A simplified track from the South China Sea toward the Pearl River Delta and Hong Kong.</desc>
-            <defs>
-              <radialGradient id="impactGradient" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="rgba(255,255,255,.95)" />
-                <stop offset="50%" stop-color="rgba(95,188,255,.38)" />
-                <stop offset="100%" stop-color="rgba(255,98,98,.25)" />
-              </radialGradient>
-            </defs>
-            <path class="sea-grid" d="M20 240 C90 210 125 245 190 210 S300 205 390 238" />
-            <!-- Pearl River Delta / Guangdong coast (schematic) -->
-            <path class="region-shape" d="M120 118 C155 108 198 112 238 128 C268 138 292 152 310 168 C318 182 305 198 278 208 C250 218 210 222 175 215 C145 208 125 192 118 168 C112 148 115 128 120 118 Z" />
-            <!-- Lantau / HK islands -->
-            <path class="island-shape" d="M198 168 C212 158 232 160 242 172 C232 186 208 188 198 168 Z" />
-            <path class="island-shape island-shape--small" d="M252 152 C264 146 278 150 282 160 C274 170 258 168 252 152 Z" />
-            <path class="track-line" d="M70 270 C110 248 150 210 185 178 C215 152 235 138 248 128" />
-            <circle class="impact-ring" id="impactRing" cx="228" cy="168" r="74" />
-            <circle class="track-dot track-dot--one" cx="70" cy="270" r="5" />
-            <circle class="track-dot track-dot--two" cx="185" cy="178" r="6" />
-            <circle class="track-dot track-dot--three" cx="248" cy="128" r="7" />
-            <text class="map-label" x="205" y="195">Hong Kong</text>
-            <text class="map-label" x="268" y="148">Shenzhen</text>
-            <text class="map-label" x="155" y="132">Macau</text>
-          </svg>
-        </div>
+        <div class="track-map" id="trackMap" aria-label="Typhoon track near Hong Kong on OpenStreetMap"></div>
 
-        <div class="analysis-box" id="analysisBox">
-          Select cards, then run the simulation. Predictions are not shown while you are still choosing.
-        </div>
+        <div class="analysis-box" id="analysisBox">Pick cards, then run the simulation.</div>
       </article>
     </section>
 
     <section class="result-screen" id="resultScreen" tabindex="-1" hidden>
-      <div class="storm-3d-section" aria-label="Wind-flow visualization for your choices">
+      <div class="storm-3d-section" aria-label="Wind-flow visualization">
         <div class="storm-3d-copy">
-          <span class="panel-kicker">Outcome</span>
-          <h2 id="storm3dTitle">Waiting for simulation</h2>
-          <p id="storm3dSummary">Pick cards and run the simulation to see the live wind-flow map with a synthetic typhoon near Hong Kong.</p>
+          <h2 id="storm3dTitle">Wind flow</h2>
+          <p id="storm3dSummary">Run a simulation to see the map.</p>
         </div>
         <div class="storm-3d-stage">
           <canvas id="storm3dCanvas" aria-label="Live wind flow with typhoon overlay"></canvas>
           <div class="storm-3d-overlay">
-            <span>Hong Kong region impact</span>
-            <strong id="storm3dImpact">--</strong>
+            <span>HK impact</span>
+            <strong id="storm3dImpact">—</strong>
           </div>
-          <div class="storm-3d-hint" aria-hidden="true">Drag to pan · Scroll to zoom</div>
+          <div class="storm-3d-hint" aria-hidden="true">Drag · scroll to zoom</div>
           <div class="storm-3d-legend" aria-hidden="true">
-            <span>Wind speed</span>
+            <span>Wind</span>
             <div class="legend-bar"></div>
             <div class="legend-scale"><em>Weak</em><em>Strong</em></div>
           </div>
         </div>
       </div>
       <div class="result-card">
-        <span class="panel-kicker">Final result</span>
-        <h2 id="resultTitle">Hong Kong region impact: Moderate</h2>
-        <p id="resultSummary">Educational results for your current card combination appear here.</p>
+        <h2 id="resultTitle">Impact: —</h2>
+        <p id="resultSummary" hidden></p>
         <div class="result-grid">
           <div>
-            <span>Final score</span>
-            <strong id="resultScore">622 pts</strong>
+            <span>Score</span>
+            <strong id="resultScore">—</strong>
           </div>
           <div>
-            <span>Final power</span>
-            <strong id="resultPower">48 / 100</strong>
+            <span>Power</span>
+            <strong id="resultPower">—</strong>
           </div>
           <div>
             <span>Impact</span>
-            <strong id="resultDamage">41 / 100</strong>
+            <strong id="resultDamage">—</strong>
           </div>
         </div>
-        <ul class="risk-list" id="riskList" aria-label="Detailed risk factors"></ul>
-        <div class="answer-review" id="answerReview" aria-label="Explanation for selected environment cards"></div>
+        <ul class="risk-list" id="riskList" aria-label="Risk breakdown"></ul>
+        <div class="answer-review" id="answerReview" aria-label="Card explanations"></div>
       </div>
     </section>
 
     <section class="learning-note" aria-labelledby="source-title">
-      <div>
-        <span class="panel-kicker">Learning basis</span>
-        <h2 id="source-title">Why these factors?</h2>
-      </div>
-      <p>
-        This module is a simplified learning game based on public meteorology education: warm sea surface,
-        moist air, and low vertical wind shear favour typhoon development, while strong shear, land friction,
-        dry air, and cold water tend to weaken storms.
-      </p>
+      <h2 id="source-title">Sources</h2>
       <nav class="source-links" aria-label="Reference links">
         <a href="https://www.noaa.gov/jetstream/tropical/tropical-cyclone-introduction" target="_blank" rel="noreferrer">NOAA JetStream</a>
-        <a href="https://www.aoml.noaa.gov/impact-of-wind-shear-on-tropical-cyclone-intensity/" target="_blank" rel="noreferrer">NOAA/AOML Wind Shear</a>
-        <a href="https://www.weather.gov/source/zhu/ZHU_Training_Page/tropical_stuff/hurricane_anatomy/hurricane_anatomy.html" target="_blank" rel="noreferrer">NWS Hurricane Facts</a>
+        <a href="https://www.aoml.noaa.gov/impact-of-wind-shear-on-tropical-cyclone-intensity/" target="_blank" rel="noreferrer">NOAA Wind Shear</a>
         <a href="https://www.hko.gov.hk/en/wxinfo/currwx/tc/tc.htm" target="_blank" rel="noreferrer">HKO Tropical Cyclones</a>
-        <a href="https://www.hko.gov.hk/en/wservice/warning/tcwarn.htm" target="_blank" rel="noreferrer">HKO Warning Signals</a>
+        <a href="https://www.hko.gov.hk/en/wservice/warning/tcwarn.htm" target="_blank" rel="noreferrer">HKO Signals</a>
       </nav>
     </section>
   </main>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="./typhoon-game.js" defer></script>
 </body>
 </html>

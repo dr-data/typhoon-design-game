@@ -313,6 +313,17 @@ const storm3d = {
 
 const STORM3D_DEFAULT_CAM = { lon: 114.2, lat: 21.5, latSpan: 22, zoom: 1 };
 const MAP_BOUNDS = { lon0: 105, lon1: 125, lat0: 15, lat1: 28 };
+const OSM_TILE_SIZE = 256;
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const HK_LATLNG = [22.32, 114.17];
+const TRACK_LATLNGS = [
+  [18.8, 116.2],
+  [20.2, 115.1],
+  [21.4, 114.6],
+  [22.1, 114.25],
+];
+const tileImageCache = new Map();
+const trackMap = { map: null, track: null, impact: null, marker: null };
 
 function clamp(min, max, value) {
   return Math.min(max, Math.max(min, value));
@@ -360,6 +371,7 @@ function collectElements() {
     scenarioGrid: byId('scenarioGrid'),
     scenarioDetail: byId('scenarioDetail'),
     scenarioIntro: byId('scenarioIntro'),
+    trackMap: byId('trackMap'),
   });
 }
 
@@ -372,11 +384,8 @@ function renderFactorButtons() {
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `
       <span class="factor-icon" aria-hidden="true">${factor.icon}</span>
-      <span class="factor-text">
-        <strong>${factor.label}</strong>
-        <small>${factor.summary}</small>
-      </span>
-      <span class="factor-status">Pick</span>
+      <span class="factor-text"><strong>${factor.label}</strong></span>
+      <span class="factor-status" aria-hidden="true"></span>
     `;
     button.addEventListener('click', () => toggleFactor(factor.id));
     return button;
@@ -499,15 +508,15 @@ function setStorm3dCopy(state) {
   if (!el.storm3dTitle || !el.storm3dSummary || !el.storm3dImpact) return;
 
   if (!state) {
-    el.storm3dTitle.textContent = 'Waiting for simulation';
-    el.storm3dSummary.textContent = 'Pick cards and run the simulation to see live wind flow with a synthetic typhoon near Hong Kong.';
-    el.storm3dImpact.textContent = '--';
+    el.storm3dTitle.textContent = 'Wind flow';
+    el.storm3dSummary.textContent = 'Run a simulation to see the map.';
+    el.storm3dImpact.textContent = '—';
     return;
   }
 
   const tone = getStorm3dTone(state.regionDamage);
   el.storm3dTitle.textContent = tone.title;
-  el.storm3dSummary.textContent = `Wind ${state.windRisk} · Rain ${state.rainRisk} · Coastal ${state.surgeRisk} (each out of 100). Learning score: ${state.score} pts.`;
+  el.storm3dSummary.textContent = `Wind ${state.windRisk} · Rain ${state.rainRisk} · Surge ${state.surgeRisk}`;
   el.storm3dImpact.textContent = `${state.regionDamage}/100`;
 }
 
@@ -639,6 +648,72 @@ function windColor(speed) {
   return `rgb(${r | 0},${g | 0},${bl | 0})`;
 }
 
+function tileYToLat(y, z) {
+  const n = 2 ** z;
+  const latRad = Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n)));
+  return (latRad * 180) / Math.PI;
+}
+
+function getOsmZoom() {
+  const visLat = storm3d.cam.latSpan / storm3d.cam.zoom;
+  const z = Math.log2((storm3d.height * 360) / (visLat * OSM_TILE_SIZE));
+  return clamp(5, 11, Math.round(z));
+}
+
+function loadOsmTile(z, x, y) {
+  const key = `${z}/${x}/${y}`;
+  if (tileImageCache.has(key)) return tileImageCache.get(key);
+  const entry = { img: new Image(), loaded: false, failed: false };
+  entry.img.crossOrigin = 'anonymous';
+  entry.img.onload = () => {
+    entry.loaded = true;
+    drawBaseMap();
+  };
+  entry.img.onerror = () => {
+    entry.failed = true;
+  };
+  entry.img.src = OSM_TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+  tileImageCache.set(key, entry);
+  return entry;
+}
+
+function drawOsmTiles(ctx, sc, w, h) {
+  const z = getOsmZoom();
+  const n = 2 ** z;
+  const [lonTL] = unprojectXY(0, 0);
+  const [, latTL] = unprojectXY(0, 0);
+  const [lonBR] = unprojectXY(w, h);
+  const [, latBR] = unprojectXY(w, h);
+
+  const minLon = Math.min(lonTL, lonBR);
+  const maxLon = Math.max(lonTL, lonBR);
+  const minLat = Math.min(latTL, latBR);
+  const maxLat = Math.max(latTL, latBR);
+
+  const x0 = clamp(0, n - 1, Math.floor(((minLon + 180) / 360) * n));
+  const x1 = clamp(0, n - 1, Math.floor(((maxLon + 180) / 360) * n));
+  const y0 = clamp(0, n - 1, Math.floor(((1 - Math.log(Math.tan((maxLat * Math.PI) / 180) + 1 / Math.cos((maxLat * Math.PI) / 180)) / Math.PI) / 2) * n));
+  const y1 = clamp(0, n - 1, Math.floor(((1 - Math.log(Math.tan((minLat * Math.PI) / 180) + 1 / Math.cos((minLat * Math.PI) / 180)) / Math.PI) / 2) * n));
+
+  let drewTile = false;
+  for (let tx = x0; tx <= x1; tx += 1) {
+    for (let ty = y0; ty <= y1; ty += 1) {
+      const lonWest = (tx / n) * 360 - 180;
+      const lonEast = ((tx + 1) / n) * 360 - 180;
+      const latNorth = tileYToLat(ty, z);
+      const latSouth = tileYToLat(ty + 1, z);
+      const [px0, py0] = projectLonLat(lonWest, latNorth, sc);
+      const [px1, py1] = projectLonLat(lonEast, latSouth, sc);
+      const entry = loadOsmTile(z, tx, ty);
+      if (entry.loaded) {
+        ctx.drawImage(entry.img, px0, py0, px1 - px0, py1 - py0);
+        drewTile = true;
+      }
+    }
+  }
+  return drewTile;
+}
+
 function drawBaseMap() {
   const ctx = storm3d.baseCtx;
   if (!ctx) return;
@@ -654,20 +729,40 @@ function drawBaseMap() {
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = pal.land;
-  LAND_POLYS.forEach((poly) => {
-    ctx.beginPath();
-    for (let i = 0; i < poly.length; i += 1) {
-      const [x, y] = projectLonLat(poly[i][0], poly[i][1], sc);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-  });
+  const hasTiles = drawOsmTiles(ctx, sc, w, h);
+
+  if (!hasTiles) {
+    ctx.fillStyle = pal.land;
+    LAND_POLYS.forEach((poly) => {
+      ctx.beginPath();
+      for (let i = 0; i < poly.length; i += 1) {
+        const [x, y] = projectLonLat(poly[i][0], poly[i][1], sc);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    ctx.strokeStyle = pal.coast;
+    ctx.lineWidth = 1.1;
+    COAST_LINES.forEach((line) => {
+      ctx.beginPath();
+      for (let i = 0; i < line.length; i += 1) {
+        const [x, y] = projectLonLat(line[i][0], line[i][1], sc);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+  } else {
+    ctx.fillStyle = 'rgba(4, 16, 28, 0.18)';
+    ctx.fillRect(0, 0, w, h);
+  }
 
   ctx.strokeStyle = pal.grid;
   ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.35;
   for (let lon = 90; lon <= 170; lon += 10) {
     const [x0, y0] = projectLonLat(lon, 0, sc);
     const [x1, y1] = projectLonLat(lon, 70, sc);
@@ -684,21 +779,9 @@ function drawBaseMap() {
     ctx.lineTo(x1, y1);
     ctx.stroke();
   }
+  ctx.globalAlpha = 1;
 
-  ctx.strokeStyle = pal.coast;
-  ctx.lineWidth = 1.1;
-  COAST_LINES.forEach((line) => {
-    ctx.beginPath();
-    for (let i = 0; i < line.length; i += 1) {
-      const [x, y] = projectLonLat(line[i][0], line[i][1], sc);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  });
-
-  // Hong Kong region marker (subtle)
-  const [kx, ky] = projectLonLat(114.17, 22.32, sc);
+  const [kx, ky] = projectLonLat(HK_LATLNG[1], HK_LATLNG[0], sc);
   ctx.fillStyle = pal.marker;
   ctx.beginPath();
   ctx.arc(kx, ky, 4, 0, Math.PI * 2);
@@ -900,26 +983,20 @@ function initStorm3dScene() {
 }
 function formatAnalysis(state) {
   if (state.selectedFactors.length === 0) {
-    return 'No cards selected — we used the default baseline for this run.';
+    return 'No cards selected — baseline run.';
   }
 
-  const selectedNames = state.selectedFactors.map((factor) => factor.label).join(', ');
-  const contradiction = has('sst') && has('coldWater')
-    ? ' You picked both warm and cold ocean cards, so they partly cancelled each other out.'
-    : '';
-
-  return `Selected: ${selectedNames}. Check the map and score above for the outcome.${contradiction}`;
+  const count = state.selectedFactors.length;
+  const contradiction = has('sst') && has('coldWater') ? ' Warm/cold ocean cards partly cancel.' : '';
+  return `${count} card(s) applied.${contradiction}`;
 }
 
 function formatSelectionPrompt() {
   const selectedFactors = getSelectedFactors();
-
   if (selectedFactors.length === 0) {
-    return 'Select cards, then run the simulation. Predictions stay hidden while you are choosing.';
+    return 'Pick cards, then run the simulation.';
   }
-
-  const selectedNames = selectedFactors.map((factor) => factor.label).join(', ');
-  return `${selectedFactors.length} card(s) selected: ${selectedNames}.\nPress Run simulation to see results.`;
+  return `${selectedFactors.length} card(s) ready — press Run simulation.`;
 }
 
 function renderMetrics(state) {
@@ -944,8 +1021,9 @@ function renderMetrics(state) {
   el.powerLabel.textContent = powerLabel;
   el.intensityMetric.textContent = `${state.power} / 100`;
   el.damageMetric.textContent = `${state.regionDamage} / 100 · ${damageLabel}`;
-  el.scoreMetric.textContent = `${state.score} pts`;
+  el.scoreMetric.textContent = `${state.score}`;
   el.analysisBox.textContent = formatAnalysis(state);
+  updateTrackMap(state.regionDamage);
 
   document.querySelectorAll('.factor-button').forEach((button) => {
     const isPressed = selected.has(button.dataset.factorId);
@@ -979,9 +1057,10 @@ function renderIdleMetrics() {
 
   el.powerValue.textContent = '--';
   el.powerLabel.textContent = 'Waiting';
-  el.intensityMetric.textContent = 'Before simulation';
-  el.damageMetric.textContent = 'Before simulation';
-  el.scoreMetric.textContent = '-- pts';
+  el.intensityMetric.textContent = '—';
+  el.damageMetric.textContent = '—';
+  el.scoreMetric.textContent = '—';
+  updateTrackMap(0);
 }
 
 function clearSimulationResult() {
@@ -998,15 +1077,14 @@ function escapeHtml(text) {
 
 function renderAnswerReview(state) {
   if (state.selectedFactors.length === 0) {
-    el.answerReview.innerHTML = '<strong>Walkthrough: how did your picks change the storm?</strong><p>No cards were selected. Choose factors and simulate again to expand step-by-step cause-and-effect chains.</p>';
+    el.answerReview.innerHTML = '<strong>Card walkthrough</strong><p>Select cards and simulate to see cause → effect chains.</p>';
     return;
   }
 
   const items = state.selectedFactors.map((factor, index) => {
     const learn = FACTOR_LEARN[factor.id] || { chain: [factor.summary], impacts: [] };
     const isWeak = factor.type === 'weakness';
-    const answer = isWeak ? 'Weakening card' : 'Strengthening card';
-    const arrow = isWeak ? 'weakens the typhoon' : 'strengthens the typhoon';
+    const tag = isWeak ? 'Weakens' : 'Strengthens';
     const steps = learn.chain.map((step, i) => {
       const sep = i < learn.chain.length - 1 ? '<i class="learn-arrow" aria-hidden="true">↓</i>' : '';
       return `<span class="learn-step">${escapeHtml(step)}</span>${sep}`;
@@ -1019,7 +1097,7 @@ function renderAnswerReview(state) {
         <summary>
           <span class="learn-ico">${factor.icon}</span>
           <span class="learn-name">${escapeHtml(factor.label)}</span>
-          <span class="learn-tag ${isWeak ? 'is-down' : 'is-up'}">${answer} · ${arrow}</span>
+          <span class="learn-tag ${isWeak ? 'is-down' : 'is-up'}">${tag}</span>
         </summary>
         <div class="learn-body">
           <div class="learn-chain">${steps}</div>
@@ -1028,48 +1106,35 @@ function renderAnswerReview(state) {
       </details>`;
   }).join('');
 
-  const synergyLine = state.synergies.length
-    ? `<p class="learn-extra"><strong>Combined effects:</strong> ${state.synergies.map((item) => `${escapeHtml(item.label)} (${item.value > 0 ? '+' : ''}${item.value})`).join(', ')}</p>`
-    : '<p class="learn-extra">No extra synergy bonuses or penalties applied this round.</p>';
-
   const top = state.selectedFactors.reduce((a, b) => (Math.abs(b.weight) > Math.abs(a.weight) ? b : a));
-  const riskNames = { windRisk: 'Wind', rainRisk: 'Rain', surgeRisk: 'Coastal' };
+  const riskNames = { windRisk: 'Wind', rainRisk: 'Rain', surgeRisk: 'Surge' };
   const topRiskKey = ['windRisk', 'rainRisk', 'surgeRisk'].reduce((a, b) => (state[b] > state[a] ? b : a));
-
-  let tip;
-  if (state.regionDamage >= 62) tip = 'To lower impact, try more weakening cards (landfall, strong shear, dry air, cold water). Compare which card removes the most risk.';
-  else if (state.regionDamage <= 22) tip = 'Great containment! Next, add strengthening cards to see how the storm ramps up in the opposite direction.';
-  else tip = 'One or two more weakening cards should pull impact down. Removing strengthening cards helps too.';
 
   const story = `
     <div class="learn-summary">
-      <p><strong>At a glance</strong></p>
-      <p>The biggest driver this round was <b>${escapeHtml(top.label)}</b> (power ${top.weight > 0 ? '+' : ''}${top.weight}).
-      The highest risk category was <b>${riskNames[topRiskKey]} risk ${state[topRiskKey]}/100</b>.</p>
-      <p class="learn-formula">Hong Kong region impact = wind ${state.windRisk}×0.46 + rain ${state.rainRisk}×0.34 + coastal ${state.surgeRisk}×0.20 ≈ <b>${state.regionDamage}/100</b></p>
-      <p class="learn-tip">${tip}</p>
+      <p>Top driver: <b>${escapeHtml(top.label)}</b> (${top.weight > 0 ? '+' : ''}${top.weight}). Highest risk: <b>${riskNames[topRiskKey]} ${state[topRiskKey]}</b>. Impact ≈ <b>${state.regionDamage}/100</b>.</p>
     </div>`;
 
-  el.answerReview.innerHTML = `<strong>Walkthrough: expand each card to see cause → effect</strong>${items}${synergyLine}${story}`;
+  el.answerReview.innerHTML = `<strong>Card walkthrough</strong>${items}${story}`;
 }
 
 function renderResult(state, shouldFocus = false) {
   const damageLabel = getDamageLabel(state.regionDamage);
   el.resultScreen.hidden = false;
-  el.resultTitle.textContent = `Hong Kong region impact: ${damageLabel} (${state.regionDamage}/100)`;
-  el.resultSummary.textContent = `${getDamageTone(state.regionDamage)} The score below is a relative learning metric, not an official forecast.`;
-  el.resultScore.textContent = `${state.score} pts`;
-  el.resultPower.textContent = `${state.power} / 100`;
-  el.resultDamage.textContent = `${state.regionDamage} / 100`;
+  el.resultTitle.textContent = `Impact: ${damageLabel} (${state.regionDamage})`;
+  el.resultSummary.textContent = '';
+  el.resultScore.textContent = `${state.score}`;
+  el.resultPower.textContent = `${state.power}`;
+  el.resultDamage.textContent = `${state.regionDamage}`;
 
   const riskItems = [
-    ['Wind risk', state.windRisk, 'Tracks circulation strength and pressure-gradient effects.'],
-    ['Rain risk', state.rainRisk, 'Rises with moist air and low-level convergence.'],
-    ['Coastal risk', state.surgeRisk, 'Reflects wind, pressure, and ocean-heat conditions in simplified form.'],
+    ['Wind', state.windRisk],
+    ['Rain', state.rainRisk],
+    ['Surge', state.surgeRisk],
   ];
 
-  el.riskList.innerHTML = riskItems.map(([label, value, description]) => `
-    <li><strong>${label}: ${value}/100</strong>${description}</li>
+  el.riskList.innerHTML = riskItems.map(([label, value]) => `
+    <li><strong>${label}</strong> ${value}/100</li>
   `).join('');
   renderAnswerReview(state);
   updateStorm3dScene(state);
@@ -1088,7 +1153,7 @@ function getScenarioList(mode) {
 
 function renderScenarioPanel() {
   const isPlay = scenarioMode === 'play';
-  el.scenarioIntro.hidden = !isPlay;
+  el.scenarioIntro.hidden = true;
   el.scenarioGrid.hidden = isPlay;
   el.scenarioDetail.hidden = isPlay;
 
@@ -1099,26 +1164,18 @@ function renderScenarioPanel() {
   });
 
   if (isPlay) {
-    el.scenarioIntro.textContent = 'You are in free-play mode. Pick cards yourself and run the simulation when ready.';
     el.scenarioGrid.innerHTML = '';
     el.scenarioDetail.innerHTML = '';
     activeScenarioId = null;
     return;
   }
 
-  const intro = scenarioMode === 'historical'
-    ? 'Study real typhoons that affected Hong Kong and the Pearl River Delta. Open a case to read the story, or load its cards into the simulator.'
-    : 'Explore classroom what-if tracks. These are simplified teaching scenarios, not official forecasts.';
-  el.scenarioIntro.textContent = intro;
-  el.scenarioIntro.hidden = false;
-
   const list = getScenarioList(scenarioMode);
   el.scenarioGrid.hidden = false;
   el.scenarioGrid.innerHTML = list.map((scenario) => `
     <button class="scenario-card" type="button" data-scenario-id="${scenario.id}" aria-pressed="${activeScenarioId === scenario.id}">
-      <span class="scenario-card__tag">${scenarioMode === 'historical' ? 'Historical' : 'What-if'}</span>
+      <span class="scenario-card__tag">${scenarioMode === 'historical' ? scenario.year || 'Historical' : 'What-if'}</span>
       <strong>${escapeHtml(scenario.title)}</strong>
-      <p>${escapeHtml(scenario.summary)}</p>
     </button>
   `).join('');
 
@@ -1146,7 +1203,7 @@ function showScenarioDetail(scenarioId) {
     .join('');
 
   const sourceLink = scenario.source
-    ? `<p class="scenario-source"><a href="${scenario.source}" target="_blank" rel="noreferrer">Read HKO case summary</a></p>`
+    ? `<p class="scenario-source"><a href="${scenario.source}" target="_blank" rel="noreferrer">HKO report</a></p>`
     : '';
 
   el.scenarioDetail.hidden = false;
@@ -1156,23 +1213,22 @@ function showScenarioDetail(scenarioId) {
       ${scenario.year ? `<span class="scenario-year">${scenario.year}</span>` : ''}
     </div>
     <p>${escapeHtml(scenario.summary)}</p>
-    <p class="scenario-lesson"><strong>Teaching note:</strong> ${escapeHtml(scenario.lesson)}</p>
+    <p class="scenario-lesson">${escapeHtml(scenario.lesson)}</p>
     <div class="scenario-reference">
-      <span>Reference metrics (educational)</span>
+      <span>Reference</span>
       <ul>
-        <li>Power: <b>${ref.power}/100</b></li>
-        <li>Region impact: <b>${ref.regionDamage}/100</b></li>
-        <li>Wind / Rain / Coastal: <b>${ref.windRisk}</b> / <b>${ref.rainRisk}</b> / <b>${ref.surgeRisk}</b></li>
+        <li>Power <b>${ref.power}</b> · Impact <b>${ref.regionDamage}</b></li>
+        <li>Wind / Rain / Surge: <b>${ref.windRisk}</b> / <b>${ref.rainRisk}</b> / <b>${ref.surgeRisk}</b></li>
       </ul>
     </div>
     <div class="scenario-factors">
-      <span>Suggested environment cards</span>
+      <span>Cards</span>
       <ul>${factorLabels}</ul>
     </div>
     ${sourceLink}
     <div class="scenario-actions">
-      <button class="primary-action" type="button" id="loadScenarioButton">Load cards into simulator</button>
-      <button class="secondary-action" type="button" id="compareScenarioButton">Compare with my simulation</button>
+      <button class="primary-action" type="button" id="loadScenarioButton">Load cards</button>
+      <button class="secondary-action" type="button" id="compareScenarioButton">Compare</button>
     </div>
     <p class="scenario-note" id="scenarioCompareNote" hidden></p>
   `;
@@ -1186,7 +1242,7 @@ function loadScenarioFactors(scenario) {
   scenario.factors.forEach((id) => selected.add(id));
   clearSimulationResult();
   renderSelectionState();
-  el.scenarioIntro.textContent = `Loaded "${scenario.title}". Adjust cards if you like, then run the simulation.`;
+  el.scenarioIntro.textContent = `Loaded "${scenario.title}".`;
   document.querySelector('.factor-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -1196,16 +1252,11 @@ function compareScenario(scenario) {
   const note = byId('scenarioCompareNote');
   if (!note) return;
 
-  const deltaImpact = state.regionDamage - ref.regionDamage;
-  const deltaPower = state.power - ref.power;
-  const impactWord = deltaImpact > 8 ? 'higher' : deltaImpact < -8 ? 'lower' : 'similar';
-  const powerWord = deltaPower > 8 ? 'stronger' : deltaPower < -8 ? 'weaker' : 'similar';
-
   note.hidden = false;
-  note.textContent = `Your simulation is ${powerWord} in power (${state.power} vs ${ref.power}) and ${impactWord} in regional impact (${state.regionDamage} vs ${ref.regionDamage}). Use the reference cards above to discuss what is missing from your mix.`;
+  note.textContent = `Power ${state.power} vs ${ref.power} · Impact ${state.regionDamage} vs ${ref.regionDamage}.`;
 
   if (state.selectedFactors.length === 0) {
-    note.textContent = 'Run your own simulation first, then compare again.';
+    note.textContent = 'Run your simulation first.';
   }
 }
 
@@ -1246,6 +1297,58 @@ function bindActions() {
   el.resetButton.addEventListener('click', resetGame);
 }
 
+function updateTrackMap(regionDamage = 0) {
+  if (!trackMap.map) return;
+  const radius = 22000 + regionDamage * 900;
+  const fill = regionDamage >= 62 ? 'rgba(255, 102, 102, 0.28)' : regionDamage >= 35 ? 'rgba(255, 189, 109, 0.24)' : 'rgba(104, 216, 255, 0.22)';
+  const stroke = regionDamage >= 62 ? '#ff6666' : regionDamage >= 35 ? '#ffbd6d' : '#7dffca';
+  trackMap.impact.setStyle({ radius, fillColor: fill, color: stroke, fillOpacity: 0.55, weight: 2 });
+}
+
+function initTrackMap() {
+  if (!el.trackMap || trackMap.map || typeof L === 'undefined') return;
+
+  trackMap.map = L.map(el.trackMap, {
+    center: HK_LATLNG,
+    zoom: 7,
+    scrollWheelZoom: false,
+    zoomControl: true,
+    attributionControl: true,
+  });
+
+  L.tileLayer(OSM_TILE_URL, {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(trackMap.map);
+
+  trackMap.track = L.polyline(TRACK_LATLNGS, {
+    color: '#7dffca',
+    weight: 4,
+    opacity: 0.9,
+    dashArray: '10 12',
+  }).addTo(trackMap.map);
+
+  trackMap.impact = L.circle(HK_LATLNG, {
+    radius: 22000,
+    color: '#68d8ff',
+    fillColor: 'rgba(104, 216, 255, 0.22)',
+    fillOpacity: 0.5,
+    weight: 2,
+  }).addTo(trackMap.map);
+
+  trackMap.marker = L.circleMarker(HK_LATLNG, {
+    radius: 6,
+    color: '#eef8ff',
+    fillColor: '#ffbd6d',
+    fillOpacity: 1,
+    weight: 2,
+  }).addTo(trackMap.map);
+
+  L.circleMarker(TRACK_LATLNGS[0], { radius: 4, color: '#7dffca', fillColor: '#7dffca', fillOpacity: 1, weight: 0 }).addTo(trackMap.map);
+  trackMap.map.fitBounds(trackMap.track.getBounds().pad(0.35));
+  updateTrackMap(0);
+}
+
 function init() {
   collectElements();
   renderFactorButtons();
@@ -1254,6 +1357,7 @@ function init() {
   renderScenarioPanel();
   renderIdleMetrics();
   renderSelectionState();
+  initTrackMap();
   initStorm3dScene();
 }
 
