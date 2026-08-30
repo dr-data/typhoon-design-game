@@ -85,7 +85,8 @@ button {
 .factor-panel,
 .live-panel,
 .result-card,
-.learning-note {
+.learning-note,
+.scenario-panel {
   border: 1px solid var(--line);
   border-radius: 32px;
   background: linear-gradient(160deg, rgba(14, 38, 64, 0.92), rgba(6, 20, 36, 0.70));
@@ -381,6 +382,180 @@ h2 {
   margin-top: 18px;
 }
 
+.scenario-panel {
+  margin-top: 18px;
+  padding: 24px;
+}
+
+.scenario-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.scenario-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.scenario-tab.is-active {
+  border-color: rgba(126, 255, 202, 0.58);
+  color: var(--text);
+  background: linear-gradient(135deg, rgba(126, 255, 202, 0.16), rgba(104, 216, 255, 0.10));
+}
+
+.scenario-intro {
+  margin: 14px 0 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.scenario-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  width: 100%;
+  min-height: 150px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.055);
+  text-align: left;
+  cursor: pointer;
+}
+
+.scenario-card[aria-pressed="true"] {
+  border-color: rgba(126, 255, 202, 0.58);
+  background: linear-gradient(135deg, rgba(126, 255, 202, 0.12), rgba(104, 216, 255, 0.08));
+}
+
+.scenario-card__tag {
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--accent-2);
+  background: rgba(104, 216, 255, 0.10);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scenario-card strong {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.scenario-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+
+.scenario-detail {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid rgba(104, 216, 255, 0.18);
+  border-radius: 22px;
+  background: rgba(104, 216, 255, 0.07);
+}
+
+.scenario-detail h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.scenario-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.scenario-year {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.scenario-detail p,
+.scenario-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.scenario-lesson {
+  color: var(--text) !important;
+}
+
+.scenario-reference,
+.scenario-factors {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.scenario-reference span,
+.scenario-factors span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.scenario-reference ul,
+.scenario-factors ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.scenario-source a {
+  color: var(--accent-2);
+  font-weight: 800;
+}
+
+.scenario-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.scenario-actions .primary-action,
+.scenario-actions .secondary-action {
+  width: 100%;
+  min-height: 48px;
+}
+
 .factor-panel,
 .live-panel {
   padding: 24px;
@@ -514,7 +689,8 @@ h2 {
   background: linear-gradient(90deg, var(--safe), var(--warm), var(--danger));
 }
 
-.korea-map {
+.korea-map,
+.region-map {
   margin-top: 18px;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,0.10);
@@ -522,7 +698,8 @@ h2 {
   background: radial-gradient(circle at 52% 52%, rgba(104,216,255,0.14), transparent 58%), rgba(255,255,255,0.04);
 }
 
-.korea-map svg {
+.korea-map svg,
+.region-map svg {
   display: block;
   width: 100%;
   height: auto;
@@ -536,10 +713,16 @@ h2 {
 }
 
 .korea-shape,
-.jeju-shape {
+.jeju-shape,
+.region-shape,
+.island-shape {
   fill: rgba(255,255,255,0.12);
   stroke: rgba(255,255,255,0.48);
   stroke-width: 2.4;
+}
+
+.island-shape--small {
+  stroke-width: 2;
 }
 
 .track-line {
@@ -864,14 +1047,14 @@ h2 {
 
 .learn-item summary::after {
   margin-left: auto;
-  content: "펼치기 +";
+  content: "Expand +";
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 800;
 }
 
 .learn-item[open] summary::after {
-  content: "접기 −";
+  content: "Collapse −";
 }
 
 .learn-ico {
@@ -1044,7 +1227,8 @@ h2 {
 @media (max-width: 1060px) {
   .hero,
   .dashboard,
-  .learning-note {
+  .learning-note,
+  .scenario-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1082,7 +1266,8 @@ h2 {
   .factor-panel,
   .live-panel,
   .result-card,
-  .learning-note {
+  .learning-note,
+  .scenario-panel {
     border-radius: 24px;
     padding: 20px;
   }
@@ -1099,7 +1284,8 @@ h2 {
     grid-template-columns: auto 1fr;
   }
 
-  .simulation-actions {
+  .simulation-actions,
+  .scenario-actions {
     grid-template-columns: 1fr;
   }
 

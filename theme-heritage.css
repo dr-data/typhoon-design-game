@@ -59,7 +59,8 @@ body::before {
 .live-panel,
 .result-card,
 .learning-note,
-.storm-3d-section {
+.storm-3d-section,
+.scenario-panel {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #FFFFFF;
@@ -205,8 +206,9 @@ h1 {
   background: var(--accent);
 }
 
-/* 한반도 도식 SVG */
-.korea-map {
+/* Pearl River Delta schematic */
+.korea-map,
+.region-map {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(108, 114, 120, 0.05);
@@ -217,7 +219,9 @@ h1 {
 }
 
 .korea-shape,
-.jeju-shape {
+.jeju-shape,
+.region-shape,
+.island-shape {
   fill: rgba(108, 114, 120, 0.14);
   stroke: rgba(26, 28, 30, 0.45);
 }
@@ -308,7 +312,45 @@ h1 {
   background: transparent;
 }
 
-/* 히어로 시각화(상단 태풍 오브) — 잉크/클레이 톤 */
+/* Scenario panel */
+.scenario-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.scenario-tab {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.scenario-tab.is-active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(184, 66, 46, 0.06);
+}
+
+.scenario-card,
+.scenario-detail,
+.scenario-reference,
+.scenario-factors {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.scenario-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(184, 66, 46, 0.05);
+}
+
+.scenario-detail {
+  background: rgba(108, 114, 120, 0.05);
+}
+
+/* Hero storm orb — ink/clay tone */
 .storm-stage {
   border-radius: 8px;
   background:
