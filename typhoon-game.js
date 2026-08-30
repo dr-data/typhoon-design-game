@@ -3,153 +3,216 @@ const factors = [
     id: 'sst',
     type: 'strength',
     icon: '🌡️',
-    label: '높은 해수면 온도',
-    summary: '따뜻한 바다가 수증기와 잠열 에너지를 공급합니다.',
+    label: 'High sea-surface temperature',
+    summary: 'Warm ocean water supplies moisture and latent heat energy.',
     weight: 18,
   },
   {
     id: 'oceanHeat',
     type: 'strength',
     icon: '🌊',
-    label: '깊은 해양 열용량',
-    summary: '표층만이 아니라 깊은 층까지 따뜻하면 에너지 공급이 오래 지속됩니다.',
+    label: 'Deep ocean heat content',
+    summary: 'Warm water below the surface keeps fuel available longer.',
     weight: 13,
   },
   {
     id: 'lowShear',
     type: 'strength',
     icon: '🌀',
-    label: '낮은 연직 시어',
-    summary: '상하층 바람 차이가 작으면 눈벽과 상승류가 덜 찢어집니다.',
+    label: 'Low vertical wind shear',
+    summary: 'Small wind differences with height let the eyewall and updrafts stay intact.',
     weight: 12,
   },
   {
     id: 'moistAir',
     type: 'strength',
     icon: '💧',
-    label: '습윤한 중층 대기',
-    summary: '건조 공기 유입이 적어 강한 대류가 유지됩니다.',
+    label: 'Moist mid-level air',
+    summary: 'Less dry-air intrusion helps strong convection persist.',
     weight: 10,
   },
   {
     id: 'convergence',
     type: 'strength',
     icon: '↘️',
-    label: '하층 수렴',
-    summary: '바람이 중심으로 모이며 회전과 상승 운동을 강화합니다.',
+    label: 'Low-level convergence',
+    summary: 'Winds piling into the centre strengthen rotation and lift.',
     weight: 9,
   },
   {
     id: 'outflow',
     type: 'strength',
     icon: '↗️',
-    label: '상층 발산',
-    summary: '상층에서 공기가 빠져나가면 하층 공기가 더 잘 빨려 들어갑니다.',
+    label: 'Upper-level outflow',
+    summary: 'Air leaving aloft pulls more air in from below.',
     weight: 8,
   },
   {
     id: 'landfall',
     type: 'weakness',
     icon: '⛰️',
-    label: '육지 상륙',
-    summary: '따뜻한 바다 에너지 공급이 끊기고 지표 마찰이 커집니다.',
+    label: 'Landfall',
+    summary: 'Warm-ocean fuel shuts off and surface friction increases.',
     weight: -20,
   },
   {
     id: 'strongShear',
     type: 'weakness',
     icon: '💨',
-    label: '강한 연직 시어',
-    summary: '상하층 바람 차이가 태풍의 대칭 구조를 무너뜨립니다.',
+    label: 'Strong vertical wind shear',
+    summary: 'Large wind differences with height tilt and break the storm structure.',
     weight: -18,
   },
   {
     id: 'dryAir',
     type: 'weakness',
     icon: '🏜️',
-    label: '건조 공기 유입',
-    summary: '대류 구름을 약화시키고 따뜻한 핵 구조를 흐립니다.',
+    label: 'Dry-air intrusion',
+    summary: 'Dry air weakens convective clouds and the warm core.',
     weight: -12,
   },
   {
     id: 'coldWater',
     type: 'weakness',
     icon: '❄️',
-    label: '차가운 해수·용승',
-    summary: '해수면 열 공급이 줄어 중심 부근 대류가 약해집니다.',
+    label: 'Cold water / upwelling',
+    summary: 'Less ocean heat reduces convection near the centre.',
     weight: -11,
   },
   {
     id: 'friction',
     type: 'weakness',
     icon: '🧱',
-    label: '지형 마찰',
-    summary: '산지와 거친 지표가 하층 순환을 흐트러뜨립니다.',
+    label: 'Terrain friction',
+    summary: 'Mountains and rough land disrupt the low-level circulation.',
     weight: -8,
   },
   {
     id: 'eyewallCycle',
     type: 'weakness',
     icon: '⭕',
-    label: '눈벽 교체 주기',
-    summary: '새 눈벽이 형성되는 동안 일시적으로 최대풍속이 낮아질 수 있습니다.',
+    label: 'Eyewall replacement cycle',
+    summary: 'A new eyewall can temporarily lower peak wind speeds.',
     weight: -7,
   },
 ];
 
 const FACTOR_LEARN = {
   sst: {
-    chain: ['바닷물이 따뜻해요', '물이 많이 증발해 수증기가 늘어요', '수증기가 구름이 되며 열(에너지)을 내놔요', '태풍 연료가 많아져 더 강해져요'],
-    impacts: ['위력 +18', '강풍 위험 +8'],
+    chain: ['Ocean water is warm', 'More evaporation adds moisture', 'Condensing clouds release heat energy', 'More fuel makes the typhoon stronger'],
+    impacts: ['Power +18', 'Wind risk +8'],
   },
   oceanHeat: {
-    chain: ['깊은 곳까지 바다가 따뜻해요', '태풍이 지나가도 찬물이 덜 올라와요', '연료 공급이 오래 이어져요', '태풍이 오래 강하게 유지돼요'],
-    impacts: ['위력 +13', '해안 위험 +8'],
+    chain: ['Deep layers stay warm', 'Less cold water upwells after the storm passes', 'Fuel lasts longer', 'The typhoon stays intense longer'],
+    impacts: ['Power +13', 'Coastal risk +8'],
   },
   lowShear: {
-    chain: ['높이에 따른 바람 차이가 작아요', '태풍 기둥이 안 기울고 똑바로 서요', '상승 기류가 흩어지지 않아요', '구조가 단단해져 강해져요'],
-    impacts: ['위력 +12', '강풍 위험 +5'],
+    chain: ['Wind changes little with height', 'The storm column stays upright', 'Updrafts are not torn apart', 'Structure strengthens'],
+    impacts: ['Power +12', 'Wind risk +5'],
   },
   moistAir: {
-    chain: ['중간 높이 공기가 축축해요', '구름이 마르지 않고 잘 자라요', '비구름이 튼튼해져요', '비와 에너지가 늘어 강해져요'],
-    impacts: ['위력 +10', '호우 위험 +12'],
+    chain: ['Mid-level air stays moist', 'Clouds grow instead of drying out', 'Rain bands stay robust', 'More rain and energy feed the storm'],
+    impacts: ['Power +10', 'Rain risk +12'],
   },
   convergence: {
-    chain: ['바람이 중심으로 모여요', '갈 곳 없는 공기가 위로 올라가요', '상승 기류와 회전이 세져요', '태풍이 강해져요'],
-    impacts: ['위력 +9', '호우 위험 +8'],
+    chain: ['Winds converge at the centre', 'Air has nowhere to go but up', 'Lift and spin increase', 'The typhoon intensifies'],
+    impacts: ['Power +9', 'Rain risk +8'],
   },
   outflow: {
-    chain: ['꼭대기에서 공기가 잘 빠져나가요', '아래 공기가 더 빨려 올라와요', '굴뚝처럼 순환이 빨라져요', '태풍이 강해져요'],
-    impacts: ['위력 +8', '해안 위험 +5'],
+    chain: ['Air exits smoothly aloft', 'More air is drawn in below', 'The circulation speeds up like a chimney', 'The typhoon strengthens'],
+    impacts: ['Power +8', 'Coastal risk +5'],
   },
   landfall: {
-    chain: ['태풍이 육지에 올라와요', '따뜻한 바다(연료)가 끊겨요', '산·건물에 부딪혀 힘이 깎여요', '빠르게 약해져요'],
-    impacts: ['위력 -20', '강풍 위험 -7', '호우 위험 +4'],
+    chain: ['The storm moves over land', 'Warm-ocean fuel is cut off', 'Friction with terrain saps energy', 'It weakens quickly'],
+    impacts: ['Power -20', 'Wind risk -7', 'Rain risk +4'],
   },
   strongShear: {
-    chain: ['높이마다 바람 차이가 커요', '태풍 기둥이 기울고 잘려요', '상승 기류가 흩어져요', '구조가 무너져 약해져요'],
-    impacts: ['위력 -18', '강풍 위험 -8'],
+    chain: ['Winds differ strongly with height', 'The storm column tilts and is sheared', 'Updrafts spread out', 'Structure collapses and weakens'],
+    impacts: ['Power -18', 'Wind risk -8'],
   },
   dryAir: {
-    chain: ['건조한 공기가 들어와요', '구름 속 물방울이 말라요', '비구름이 약해져요', '태풍 힘이 줄어요'],
-    impacts: ['위력 -12', '호우 위험 -10'],
+    chain: ['Dry air wraps into the storm', 'Cloud droplets evaporate', 'Convection weakens', 'Overall intensity drops'],
+    impacts: ['Power -12', 'Rain risk -10'],
   },
   coldWater: {
-    chain: ['바다 표면이 차가워요(찬물이 올라와요)', '증발이 줄어 연료가 부족해요', '중심 구름이 약해져요', '태풍이 약해져요'],
-    impacts: ['위력 -11', '해안 위험 -8'],
+    chain: ['Sea surface cools (upwelling)', 'Less evaporation means less fuel', 'Core convection fades', 'The typhoon weakens'],
+    impacts: ['Power -11', 'Coastal risk -8'],
   },
   friction: {
-    chain: ['울퉁불퉁한 지형을 지나요', '바닥 바람이 마찰로 느려져요', '회전이 흐트러져요', '태풍이 약해져요'],
-    impacts: ['위력 -8'],
+    chain: ['The storm crosses rough terrain', 'Surface winds slow from friction', 'Spin is disrupted', 'Intensity falls'],
+    impacts: ['Power -8'],
   },
   eyewallCycle: {
-    chain: ['눈 주변 벽(눈벽)이 새로 만들어져요', '잠깐 두 개의 벽이 경쟁해요', '바람 에너지가 분산돼요', '일시적으로 최대풍속이 낮아져요'],
-    impacts: ['위력 -7'],
+    chain: ['A new eyewall forms', 'Two walls compete briefly', 'Wind energy is spread out', 'Peak winds dip temporarily'],
+    impacts: ['Power -7'],
   },
+};
+
+const SCENARIOS = {
+  historical: [
+    {
+      id: 'mangkhut-2018',
+      title: 'Typhoon Mangkhut (2018)',
+      year: '2018',
+      summary: 'One of the strongest storms to affect Hong Kong in recent decades. It crossed Luzon, re-intensified over warm water, and struck Guangdong with hurricane-force winds.',
+      lesson: 'Warm sea, deep ocean heat, and low shear kept the storm powerful. Land interaction over Luzon briefly disrupted structure, but the South China Sea track still brought major wind and surge risk to Hong Kong.',
+      factors: ['sst', 'oceanHeat', 'lowShear', 'moistAir', 'convergence', 'landfall'],
+      reference: { power: 88, regionDamage: 78, windRisk: 82, rainRisk: 74, surgeRisk: 71 },
+      source: 'https://www.hko.gov.hk/en/informtc/mangkhut/report.htm',
+    },
+    {
+      id: 'hato-2017',
+      title: 'Typhoon Hato (2017)',
+      year: '2017',
+      summary: 'Rapid intensification before landfall near Macau brought destructive storm surge and flooding across the Pearl River Delta.',
+      lesson: 'High ocean heat and moist inflow supported quick strengthening. Coastal communities saw how surge risk can dominate even when the centre passes slightly west of Hong Kong.',
+      factors: ['sst', 'oceanHeat', 'moistAir', 'convergence', 'outflow'],
+      reference: { power: 76, regionDamage: 68, windRisk: 70, rainRisk: 65, surgeRisk: 80 },
+      source: 'https://www.hko.gov.hk/en/informtc/hato/report.htm',
+    },
+    {
+      id: 'vicente-2012',
+      title: 'Typhoon Vicente (2012)',
+      year: '2012',
+      summary: 'A closer approach to Hong Kong triggered prolonged gale conditions and the No. 10 hurricane signal.',
+      lesson: 'Moderate shear and some dry air limited peak intensity, but a favourable track still produced long-duration strong winds over dense urban areas.',
+      factors: ['sst', 'lowShear', 'moistAir', 'strongShear', 'convergence'],
+      reference: { power: 62, regionDamage: 55, windRisk: 58, rainRisk: 52, surgeRisk: 48 },
+      source: 'https://www.hko.gov.hk/en/informtc/vicente/report.htm',
+    },
+  ],
+  hypothetical: [
+    {
+      id: 'direct-harbour-hit',
+      title: 'Direct Victoria Harbour landfall',
+      summary: 'A classroom thought experiment: the eyewall crosses Hong Kong Island and Kowloon at peak intensity.',
+      lesson: 'Even a moderately strong storm becomes catastrophic with a direct urban hit. Wind, rain, and coastal flooding compound because exposure is concentrated.',
+      factors: ['sst', 'lowShear', 'moistAir', 'convergence', 'outflow', 'landfall', 'friction'],
+      reference: { power: 72, regionDamage: 92, windRisk: 88, rainRisk: 76, surgeRisk: 85 },
+    },
+    {
+      id: 'south-graze',
+      title: 'Weak pass to the south',
+      summary: 'The centre stays over open water south of Lantau while outer rain bands brush Hong Kong.',
+      lesson: 'Track matters as much as peak category. A weaker storm that stays offshore can still produce useful learning about rain bands without maximum wind damage.',
+      factors: ['sst', 'strongShear', 'dryAir', 'eyewallCycle'],
+      reference: { power: 38, regionDamage: 24, windRisk: 28, rainRisk: 35, surgeRisk: 18 },
+    },
+    {
+      id: 'rapid-weakening',
+      title: 'Rapid weakening before arrival',
+      summary: 'Cold upwelling and strong shear erode the storm before it reaches the Pearl River Delta.',
+      lesson: 'Forecast improvement and emergency response still matter, but physical weakening factors can dramatically lower regional impact if they arrive in time.',
+      factors: ['coldWater', 'strongShear', 'dryAir', 'eyewallCycle', 'landfall'],
+      reference: { power: 28, regionDamage: 18, windRisk: 22, rainRisk: 20, surgeRisk: 12 },
+    },
+  ],
 };
 
 const selected = new Set();
 const basePower = 48;
+let scenarioMode = 'play';
+let activeScenarioId = null;
 
 const COAST_LINES = [
 [[103.47,4.39],[103.42,4.85],[103.2,5.26],[102.53,5.86],[102.34,6.17],[101.8,6.47],[101.5,6.87],[101.02,6.86],[100.59,7.18],[100.42,7.19],[100.16,7.6],[100.16,7.73],[100.26,7.77],[100.28,7.55],[100.38,7.54],[100.44,7.28],[100.55,7.23],[100.28,8.27],[100.16,8.51],[100.13,8.43],[99.99,8.59],[99.84,9.29],[99.39,9.21],[99.25,9.27],[99.17,10.32],[99.49,10.89],[99.63,11.46],[99.99,12.17],[99.96,12.69],[100.09,13.05],[100.02,13.35],[100.6,13.57],[100.96,13.43],[100.9,12.65],[101.72,12.69],[102.23,12.33],[102.26,12.39],[102.54,12.11],[102.59,12.2],[103.13,11.46],[103.15,10.91],[103.35,10.92],[103.53,11.15],[103.72,10.89],[103.54,10.67],[103.59,10.55],[103.84,10.58],[103.87,10.66],[104.26,10.54],[104.66,10.17],[104.8,10.2],[105.03,10.07],[105.09,9.9],[104.9,9.82],[104.85,9.61],[104.82,8.8],[104.9,8.75],[104.77,8.6],[105.11,8.63],[105.5,9.09],[106.17,9.4],[106.16,9.59],[105.83,10],[106.38,9.56],[106.54,9.6],[106.51,9.82],[106.14,10.22],[106.6,9.86],[106.79,10.15],[106.46,10.3],[106.76,10.3],[106.74,10.44],[106.61,10.46],[106.73,10.54],[106.95,10.4],[107.01,10.66],[107.26,10.4],[108,10.72],[108.09,10.9],[108.99,11.34],[109.04,11.59],[109.2,11.72],[109.21,12.01],[109.26,11.95],[109.21,12.42],[109.3,12.39],[109.22,12.65],[109.34,12.75],[109.44,12.6],[109.42,12.96],[109.27,13.28],[109.3,13.86],[108.82,15.38],[108.03,16.33],[107.83,16.32],[106.37,17.75],[106.48,17.72],[106.5,17.95],[105.89,18.5],[105.62,18.97],[105.98,19.94],[106.17,19.99],[106.52,20.29],[106.55,20.53],[106.75,20.74],[106.68,21],[107.16,20.95],[107.35,21.06],[107.41,21.28],[107.81,21.5],[108.25,21.56],[108.35,21.7],[108.5,21.63],[108.48,21.9],[108.59,21.9],[108.77,21.63],[109.1,21.59],[109.08,21.44],[109.44,21.48],[109.54,21.54],[109.52,21.69],[109.69,21.52],[109.93,21.48],[109.92,21.38],[109.78,21.34],[109.66,20.92],[109.97,20.45],[109.88,20.36],[109.94,20.3],[110.34,20.29],[110.51,20.52],[110.31,20.67],[110.37,20.84],[110.18,20.86],[110.15,20.94],[110.41,21.34],[110.57,21.21],[111.02,21.51],[111.6,21.56],[111.94,21.85],[112.3,21.74],[112.4,21.98],[112.59,21.78],[112.81,21.94],[112.95,21.91],[113.09,22.21],[113.15,22.07],[113.55,22.22],[113.55,22.59],[113.33,22.91],[113.52,23.1],[113.62,23.13],[113.62,22.86],[114.02,22.51],[113.9,22.4],[114.27,22.3],[114.34,22.4],[114.27,22.54],[114.55,22.53],[114.65,22.76],[114.85,22.62],[115.2,22.82],[115.5,22.72],[115.64,22.85],[115.85,22.8],[116.25,22.98],[116.47,22.95],[116.54,23.18],[116.7,23.28],[116.63,23.35],[116.86,23.45],[116.91,23.65],[117.08,23.58],[117.33,23.71],[117.37,23.59],[117.47,23.84],[117.63,23.84],[118.06,24.25],[118.02,24.38],[117.84,24.47],[118.01,24.48],[118.09,24.63],[118.66,24.62],[118.72,24.75],[118.64,24.84],[118.91,24.93],[118.98,25.21],[119.29,25.23],[119.18,25.45],[119.62,25.39],[119.54,25.59],[119.62,26],[119.33,25.95],[119.14,26.12],[119.46,26.05],[119.88,26.33],[119.59,26.78],[119.71,26.73],[119.82,26.85],[119.88,26.61],[120.09,26.67],[120.28,27.1],[120.61,27.41],[120.59,27.58],[120.83,27.89],[120.75,28.01],[120.96,28.04],[121.15,28.33],[121.22,28.35],[121.27,28.22],[121.61,28.29],[121.48,28.64],[121.66,28.85],[121.54,28.93],[121.68,28.95],[121.45,29.13],[121.49,29.19],[121.72,29.26],[121.92,29.14],[121.94,29.61],[121.51,29.48],[122.08,29.87],[121.68,29.98],[121.26,30.3],[120.63,30.13],[120.49,30.3],[120.19,30.24],[120.45,30.39],[120.82,30.35],[121,30.56],[121.42,30.79],[121.88,30.92],[121.79,31.16],[121.2,31.63],[120.79,31.82],[120.72,31.98],[120.04,31.94],[120.52,32.11],[120.97,31.87],[121.35,31.86],[121.87,31.7],[121.83,31.9],[121.45,32.15],[121.34,32.43],[120.85,32.66],[120.87,33.02],[120.5,33.64],[120.27,34.27],[119.35,34.75],[119.2,34.75],[119.17,34.85],[119.43,35.3],[120.28,35.98],[120.09,36.12],[120.18,36.2],[120.33,36.23],[120.39,36.05],[120.64,36.13],[120.71,36.41],[120.9,36.44],[120.81,36.63],[121.05,36.61],[121.93,36.96],[122.16,36.96],[122.34,36.83],[122.52,36.95],[122.45,37.07],[122.67,37.4],[122.06,37.53],[121.96,37.45],[121.64,37.46],[120.75,37.83],[120.26,37.68],[120.31,37.62],[119.88,37.35],[119.89,37.25],[119.76,37.16],[119.11,37.2],[118.95,37.33],[118.99,37.64],[119.09,37.7],[118.94,38.04],[118.8,38.13],[118.01,38.18],[117.66,38.42],[117.55,38.69],[117.78,39.13],[118.04,39.23],[118.3,39.07],[118.98,39.18],[119.22,39.41],[119.39,39.75],[120.48,40.23],[121.17,40.9],[121.73,40.85],[121.83,40.97],[121.86,40.84],[122.28,40.54],[121.8,39.95],[121.52,39.84],[121.52,39.64],[121.27,39.54],[121.28,39.38],[121.82,39.39],[121.63,39.22],[121.68,39.11],[121.11,38.92],[121.16,38.73],[121.65,38.87],[121.68,39],[121.98,39.05],[122.33,39.37],[122.84,39.6],[123.58,39.79],[123.65,39.88],[124.11,39.84],[124.35,40.01],[124.64,39.62],[124.78,39.76],[125.36,39.53],[125.41,39.29],[125.17,38.81],[125.55,38.69],[125.07,38.56],[124.87,38.23],[124.69,38.13],[125.25,38.06],[124.99,37.93],[125.31,37.84],[125.36,37.72],[125.77,37.99],[126.05,37.87],[126.12,37.74],[126.37,37.88],[126.63,37.78],[126.56,37.72],[126.79,37.29],[126.75,37.19],[126.98,36.94],[126.87,36.82],[126.78,36.95],[126.49,37.01],[126.16,36.77],[126.18,36.69],[126.49,36.69],[126.54,36.17],[126.75,35.87],[126.49,35.65],[126.61,35.57],[126.29,35.15],[126.42,34.82],[126.59,34.82],[126.47,34.76],[126.52,34.7],[126.26,34.67],[126.48,34.49],[126.53,34.31],[126.75,34.51],[126.9,34.44],[127.25,34.76],[127.17,34.55],[127.32,34.46],[127.48,34.63],[127.4,34.82],[127.72,34.72],[127.64,34.89],[127.71,34.95],[128.04,35.02],[128.09,34.93],[128.44,34.87],[128.42,35.02],[128.51,35.1],[129.21,35.18],[129.56,35.95],[129.57,36.05],[129.4,36.05],[129.42,37.06],[128.33,38.68],[127.79,39.08],[127.39,39.21],[127.42,39.37],[127.55,39.46],[127.57,39.78],[127.97,40],[128.51,40.13],[129.34,40.73],[129.71,40.86],[129.77,41.3],[129.68,41.49],[129.76,41.71],[130.24,42.18],[130.73,42.33],[130.83,42.52],[130.71,42.66],[131.16,42.63],[131.79,43.26],[132.01,43.28],[131.87,43.1],[131.95,43.1],[132.31,43.31],[132.3,42.88],[132.71,42.88],[133.16,42.7],[134.01,42.95],[135.13,43.53],[135.87,44.37],[136.14,44.49],[136.8,45.17],[137.69,45.82],[138.11,46.25],[138.59,47.06],[139,47.38],[139.37,47.89],[140.11,48.42],[140.38,48.96],[140.31,49.05],[140.52,49.6],[140.46,49.91],[140.62,50.08],[140.54,50.13],[140.48,50.55],[140.52,50.8],[140.93,51.62],[141.37,51.92],[141.49,52.18],[141.13,52.44],[141.25,52.55],[141.26,52.84],[140.84,53.09],[141.18,53.02],[141.4,53.18],[141.37,53.29],[140.69,53.6],[140.35,53.81],[140.18,54.05],[139.71,54.28],[139.32,54.19],[138.66,54.3],[138.7,53.87],[138.45,53.54],[138.25,53.52],[138.57,53.82],[138.53,53.96],[137.95,53.6],[137.25,53.55],[137.83,53.95],[137.34,54.1],[137.67,54.28],[137.14,54.18],[137.1,54.13],[137.26,54.03],[137.16,53.82],[136.8,53.78],[136.68,53.93],[136.8,54.62],[135.85,54.58],[135.26,54.73],[135.23,54.9],[135.54,55.11],[137.38,55.97]],
@@ -243,13 +306,24 @@ const storm3d = {
   lastState: null,
   pendingState: null,
   animationId: null,
-  cam: { lon: 129, lat: 33, latSpan: 44, zoom: 1 },
-  storm: { lon: 129, lat: 25, strength: 0.5, radius: 3.4 },
-  interaction: { dragging: false, lastX: 0, lastY: 0, pointerActive: false, pointerLon: 127, pointerLat: 35 },
+  cam: { lon: 114.2, lat: 21.5, latSpan: 22, zoom: 1 },
+  storm: { lon: 118, lat: 19, strength: 0.5, radius: 3.4 },
+  interaction: { dragging: false, lastX: 0, lastY: 0, pointerActive: false, pointerLon: 114, pointerLat: 22 },
 };
 
-const STORM3D_DEFAULT_CAM = { lon: 129, lat: 33, latSpan: 44, zoom: 1 };
-const MAP_BOUNDS = { lon0: 96, lon1: 154, lat0: 8, lat1: 54 };
+const STORM3D_DEFAULT_CAM = { lon: 114.2, lat: 21.5, latSpan: 22, zoom: 1 };
+const MAP_BOUNDS = { lon0: 105, lon1: 125, lat0: 15, lat1: 28 };
+const OSM_TILE_SIZE = 256;
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const HK_LATLNG = [22.32, 114.17];
+const TRACK_LATLNGS = [
+  [18.8, 116.2],
+  [20.2, 115.1],
+  [21.4, 114.6],
+  [22.1, 114.25],
+];
+const tileImageCache = new Map();
+const trackMap = { map: null, track: null, impact: null, marker: null };
 
 function clamp(min, max, value) {
   return Math.min(max, Math.max(min, value));
@@ -294,6 +368,10 @@ function collectElements() {
     storm3dSummary: byId('storm3dSummary'),
     storm3dImpact: byId('storm3dImpact'),
     impactRing: byId('impactRing'),
+    scenarioGrid: byId('scenarioGrid'),
+    scenarioDetail: byId('scenarioDetail'),
+    scenarioIntro: byId('scenarioIntro'),
+    trackMap: byId('trackMap'),
   });
 }
 
@@ -306,11 +384,8 @@ function renderFactorButtons() {
     button.setAttribute('aria-pressed', 'false');
     button.innerHTML = `
       <span class="factor-icon" aria-hidden="true">${factor.icon}</span>
-      <span class="factor-text">
-        <strong>${factor.label}</strong>
-        <small>${factor.summary}</small>
-      </span>
-      <span class="factor-status">선택</span>
+      <span class="factor-text"><strong>${factor.label}</strong></span>
+      <span class="factor-status" aria-hidden="true"></span>
     `;
     button.addEventListener('click', () => toggleFactor(factor.id));
     return button;
@@ -330,19 +405,19 @@ function getSynergies() {
   const synergies = [];
 
   if (has('sst') && has('oceanHeat') && has('lowShear')) {
-    synergies.push({ label: '급격한 강화 조건', value: 8, reason: '따뜻한 해수·깊은 열용량·낮은 시어가 동시에 선택되었습니다.' });
+    synergies.push({ label: 'Rapid intensification combo', value: 8, reason: 'Warm sea, deep heat, and low shear were selected together.' });
   }
 
   if (has('convergence') && has('outflow')) {
-    synergies.push({ label: '순환 환기 보너스', value: 5, reason: '하층 수렴과 상층 발산이 연결되어 상승 운동이 강화됩니다.' });
+    synergies.push({ label: 'Ventilation bonus', value: 5, reason: 'Low-level convergence and upper outflow reinforce lift together.' });
   }
 
   if (has('strongShear') && has('dryAir')) {
-    synergies.push({ label: '구조 붕괴 페널티', value: -6, reason: '강한 연직 시어와 건조 공기가 함께 태풍의 대칭 구조를 약화합니다.' });
+    synergies.push({ label: 'Structure collapse penalty', value: -6, reason: 'Strong shear and dry air together weaken storm symmetry.' });
   }
 
   if (has('landfall') && has('friction')) {
-    synergies.push({ label: '내륙 감쇠 페널티', value: -7, reason: '육지 상륙과 지형 마찰이 함께 하층 순환을 빠르게 약화합니다.' });
+    synergies.push({ label: 'Inland decay penalty', value: -7, reason: 'Landfall and terrain friction quickly disrupt the low-level circulation.' });
   }
 
   return synergies;
@@ -378,10 +453,10 @@ function calculateState() {
     (has('coldWater') ? 8 : 0)
   ));
 
-  const koreaDamage = clamp(0, 100, Math.round(windRisk * 0.46 + rainRisk * 0.34 + surgeRisk * 0.20));
+  const regionDamage = clamp(0, 100, Math.round(windRisk * 0.46 + rainRisk * 0.34 + surgeRisk * 0.20));
   const weaknessCount = selectedFactors.filter((factor) => factor.type === 'weakness').length;
   const weakeningEducationBonus = Math.min(80, weaknessCount * 12);
-  const score = clamp(0, 1000, Math.round(1000 - koreaDamage * 9.2 - Math.max(0, power - 70) * 1.8 + weakeningEducationBonus));
+  const score = clamp(0, 1000, Math.round(1000 - regionDamage * 9.2 - Math.max(0, power - 70) * 1.8 + weakeningEducationBonus));
 
   return {
     selectedFactors,
@@ -392,57 +467,57 @@ function calculateState() {
     windRisk,
     rainRisk,
     surgeRisk,
-    koreaDamage,
+    regionDamage,
     score,
   };
 }
 
 function getPowerLabel(power) {
-  if (power >= 86) return '초강력';
-  if (power >= 70) return '매우 강함';
-  if (power >= 54) return '강함';
-  if (power >= 34) return '보통';
-  return '약함';
+  if (power >= 86) return 'Extreme';
+  if (power >= 70) return 'Very strong';
+  if (power >= 54) return 'Strong';
+  if (power >= 34) return 'Moderate';
+  return 'Weak';
 }
 
 function getDamageLabel(damage) {
-  if (damage >= 80) return '매우 큼';
-  if (damage >= 62) return '큼';
-  if (damage >= 42) return '보통';
-  if (damage >= 22) return '낮음';
-  return '매우 낮음';
+  if (damage >= 80) return 'Very high';
+  if (damage >= 62) return 'High';
+  if (damage >= 42) return 'Moderate';
+  if (damage >= 22) return 'Low';
+  return 'Very low';
 }
 
 function getDamageTone(damage) {
-  if (damage >= 80) return '대형 사고예요! 강풍·호우·해안 위험을 한꺼번에 키워버렸네요. 이게… 최선이었나요?';
-  if (damage >= 62) return '저런, 태풍이 더 강해졌어요. 한반도가 정통으로 맞게 생겼는데요? 강화 조건을 좀 줄여보죠.';
-  if (damage >= 42) return '딱 애매한 중간. 한반도가 안심하긴 아직 일러요. 한 끗만 더 손봐볼까요?';
-  if (damage >= 22) return '오, 제법인데요? 태풍 기세를 한풀 꺾었어요. 조금만 더 밀어붙여 보세요.';
-  return '완벽해요! 태풍이 힘 한번 못 쓰고 스르륵 사그라들었어요. 한반도가 박수칩니다.';
+  if (damage >= 80) return 'Major impact! Wind, rain, and coastal risks all spiked together. Was this the outcome you intended?';
+  if (damage >= 62) return 'The storm grew stronger and is tracking toward the Pearl River Delta. Try adding more weakening cards.';
+  if (damage >= 42) return 'Middle of the road — Hong Kong is not safe yet. A small tweak could shift the result.';
+  if (damage >= 22) return 'Nice work — you knocked the storm down a notch. Push a little further to see how low impact can go.';
+  return 'Excellent! The typhoon fizzled before reaching the region. Hong Kong breathes easier.';
 }
 
 function getStorm3dTone(damage) {
-  if (damage >= 80) return { color: 0xff5544, title: '헉, 역대급 괴물 태풍 완성!' };
-  if (damage >= 62) return { color: 0xff665f, title: '저런… 태풍이 더 강해졌어요' };
-  if (damage >= 42) return { color: 0xffbd6d, title: '음~ 어중간한 태풍이 됐네요' };
-  if (damage >= 22) return { color: 0x9fe7c0, title: '오, 좀 약해졌는데요?' };
-  return { color: 0x7dffca, title: '굿! 태풍을 잘 말려버렸어요' };
+  if (damage >= 80) return { color: 0xff5544, title: 'Monster typhoon scenario!' };
+  if (damage >= 62) return { color: 0xff665f, title: 'The storm intensified' };
+  if (damage >= 42) return { color: 0xffbd6d, title: 'A middling typhoon track' };
+  if (damage >= 22) return { color: 0x9fe7c0, title: 'Impact is easing' };
+  return { color: 0x7dffca, title: 'Well weakened!' };
 }
 
 function setStorm3dCopy(state) {
   if (!el.storm3dTitle || !el.storm3dSummary || !el.storm3dImpact) return;
 
   if (!state) {
-    el.storm3dTitle.textContent = '시뮬레이션 대기 중';
-    el.storm3dSummary.textContent = '카드를 고르고 결과 시뮬레이션을 실행하면 실제 바람 흐름 지도에 한반도 주변 태풍이 표시됩니다.';
-    el.storm3dImpact.textContent = '--';
+    el.storm3dTitle.textContent = 'Wind flow';
+    el.storm3dSummary.textContent = 'Run a simulation to see the map.';
+    el.storm3dImpact.textContent = '—';
     return;
   }
 
-  const tone = getStorm3dTone(state.koreaDamage);
+  const tone = getStorm3dTone(state.regionDamage);
   el.storm3dTitle.textContent = tone.title;
-  el.storm3dSummary.textContent = `강풍 ${state.windRisk} · 호우 ${state.rainRisk} · 해안 ${state.surgeRisk} (각 100점 만점). 이번 판 점수는 ${state.score}점!`;
-  el.storm3dImpact.textContent = `${state.koreaDamage}/100`;
+  el.storm3dSummary.textContent = `Wind ${state.windRisk} · Rain ${state.rainRisk} · Surge ${state.surgeRisk}`;
+  el.storm3dImpact.textContent = `${state.regionDamage}/100`;
 }
 
 function projScale() {
@@ -573,6 +648,72 @@ function windColor(speed) {
   return `rgb(${r | 0},${g | 0},${bl | 0})`;
 }
 
+function tileYToLat(y, z) {
+  const n = 2 ** z;
+  const latRad = Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n)));
+  return (latRad * 180) / Math.PI;
+}
+
+function getOsmZoom() {
+  const visLat = storm3d.cam.latSpan / storm3d.cam.zoom;
+  const z = Math.log2((storm3d.height * 360) / (visLat * OSM_TILE_SIZE));
+  return clamp(5, 11, Math.round(z));
+}
+
+function loadOsmTile(z, x, y) {
+  const key = `${z}/${x}/${y}`;
+  if (tileImageCache.has(key)) return tileImageCache.get(key);
+  const entry = { img: new Image(), loaded: false, failed: false };
+  entry.img.crossOrigin = 'anonymous';
+  entry.img.onload = () => {
+    entry.loaded = true;
+    drawBaseMap();
+  };
+  entry.img.onerror = () => {
+    entry.failed = true;
+  };
+  entry.img.src = OSM_TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+  tileImageCache.set(key, entry);
+  return entry;
+}
+
+function drawOsmTiles(ctx, sc, w, h) {
+  const z = getOsmZoom();
+  const n = 2 ** z;
+  const [lonTL] = unprojectXY(0, 0);
+  const [, latTL] = unprojectXY(0, 0);
+  const [lonBR] = unprojectXY(w, h);
+  const [, latBR] = unprojectXY(w, h);
+
+  const minLon = Math.min(lonTL, lonBR);
+  const maxLon = Math.max(lonTL, lonBR);
+  const minLat = Math.min(latTL, latBR);
+  const maxLat = Math.max(latTL, latBR);
+
+  const x0 = clamp(0, n - 1, Math.floor(((minLon + 180) / 360) * n));
+  const x1 = clamp(0, n - 1, Math.floor(((maxLon + 180) / 360) * n));
+  const y0 = clamp(0, n - 1, Math.floor(((1 - Math.log(Math.tan((maxLat * Math.PI) / 180) + 1 / Math.cos((maxLat * Math.PI) / 180)) / Math.PI) / 2) * n));
+  const y1 = clamp(0, n - 1, Math.floor(((1 - Math.log(Math.tan((minLat * Math.PI) / 180) + 1 / Math.cos((minLat * Math.PI) / 180)) / Math.PI) / 2) * n));
+
+  let drewTile = false;
+  for (let tx = x0; tx <= x1; tx += 1) {
+    for (let ty = y0; ty <= y1; ty += 1) {
+      const lonWest = (tx / n) * 360 - 180;
+      const lonEast = ((tx + 1) / n) * 360 - 180;
+      const latNorth = tileYToLat(ty, z);
+      const latSouth = tileYToLat(ty + 1, z);
+      const [px0, py0] = projectLonLat(lonWest, latNorth, sc);
+      const [px1, py1] = projectLonLat(lonEast, latSouth, sc);
+      const entry = loadOsmTile(z, tx, ty);
+      if (entry.loaded) {
+        ctx.drawImage(entry.img, px0, py0, px1 - px0, py1 - py0);
+        drewTile = true;
+      }
+    }
+  }
+  return drewTile;
+}
+
 function drawBaseMap() {
   const ctx = storm3d.baseCtx;
   if (!ctx) return;
@@ -588,20 +729,40 @@ function drawBaseMap() {
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = pal.land;
-  LAND_POLYS.forEach((poly) => {
-    ctx.beginPath();
-    for (let i = 0; i < poly.length; i += 1) {
-      const [x, y] = projectLonLat(poly[i][0], poly[i][1], sc);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-  });
+  const hasTiles = drawOsmTiles(ctx, sc, w, h);
+
+  if (!hasTiles) {
+    ctx.fillStyle = pal.land;
+    LAND_POLYS.forEach((poly) => {
+      ctx.beginPath();
+      for (let i = 0; i < poly.length; i += 1) {
+        const [x, y] = projectLonLat(poly[i][0], poly[i][1], sc);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    ctx.strokeStyle = pal.coast;
+    ctx.lineWidth = 1.1;
+    COAST_LINES.forEach((line) => {
+      ctx.beginPath();
+      for (let i = 0; i < line.length; i += 1) {
+        const [x, y] = projectLonLat(line[i][0], line[i][1], sc);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+  } else {
+    ctx.fillStyle = 'rgba(4, 16, 28, 0.18)';
+    ctx.fillRect(0, 0, w, h);
+  }
 
   ctx.strokeStyle = pal.grid;
   ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.35;
   for (let lon = 90; lon <= 170; lon += 10) {
     const [x0, y0] = projectLonLat(lon, 0, sc);
     const [x1, y1] = projectLonLat(lon, 70, sc);
@@ -618,21 +779,9 @@ function drawBaseMap() {
     ctx.lineTo(x1, y1);
     ctx.stroke();
   }
+  ctx.globalAlpha = 1;
 
-  ctx.strokeStyle = pal.coast;
-  ctx.lineWidth = 1.1;
-  COAST_LINES.forEach((line) => {
-    ctx.beginPath();
-    for (let i = 0; i < line.length; i += 1) {
-      const [x, y] = projectLonLat(line[i][0], line[i][1], sc);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  });
-
-  // 한반도 위치 표시(작고 은은하게)
-  const [kx, ky] = projectLonLat(127.8, 36.4, sc);
+  const [kx, ky] = projectLonLat(HK_LATLNG[1], HK_LATLNG[0], sc);
   ctx.fillStyle = pal.marker;
   ctx.beginPath();
   ctx.arc(kx, ky, 4, 0, Math.PI * 2);
@@ -781,9 +930,9 @@ function updateStorm3dScene(state) {
   storm3d.lastState = state;
   storm3d.pendingState = null;
   const power = state.power / 100;
-  const dmg = state.koreaDamage / 100;
-  storm3d.storm.lat = 25.5 + dmg * 7;
-  storm3d.storm.lon = 128.5 - dmg * 1.6;
+  const dmg = state.regionDamage / 100;
+  storm3d.storm.lat = 18.5 + dmg * 4.2;
+  storm3d.storm.lon = 119.5 - dmg * 2.8;
   storm3d.storm.strength = 0.5 + power * 1.8;
   storm3d.storm.radius = 3.4 + power * 3.4;
 }
@@ -792,8 +941,8 @@ function resetStorm3dScene() {
   setStorm3dCopy(null);
   storm3d.pendingState = null;
   storm3d.lastState = null;
-  storm3d.storm.lat = 25;
-  storm3d.storm.lon = 129;
+  storm3d.storm.lat = 19;
+  storm3d.storm.lon = 118;
   storm3d.storm.strength = 0.5;
   storm3d.storm.radius = 3.4;
   storm3d.interaction.dragging = false;
@@ -834,52 +983,47 @@ function initStorm3dScene() {
 }
 function formatAnalysis(state) {
   if (state.selectedFactors.length === 0) {
-    return '카드도 안 고르고 그냥 돌렸네요? 기본 조건으로 대충 계산해 줬어요.';
+    return 'No cards selected — baseline run.';
   }
 
-  const selectedNames = state.selectedFactors.map((factor) => factor.label).join(', ');
-  const contradiction = has('sst') && has('coldWater')
-    ? ' 따뜻한 바다랑 찬 바다를 같이 골라서 서로 깎아먹었어요. 욕심이 과했네요?'
-    : '';
-
-  return `고른 카드: ${selectedNames}. 결과는 위 지도와 점수로 확인하세요!${contradiction}`;
+  const count = state.selectedFactors.length;
+  const contradiction = has('sst') && has('coldWater') ? ' Warm/cold ocean cards partly cancel.' : '';
+  return `${count} card(s) applied.${contradiction}`;
 }
 
 function formatSelectionPrompt() {
   const selectedFactors = getSelectedFactors();
-
   if (selectedFactors.length === 0) {
-    return '카드를 선택한 뒤 결과 시뮬레이션을 실행하세요. 선택 중에는 예측 수치를 공개하지 않습니다.';
+    return 'Pick cards, then run the simulation.';
   }
-
-  const selectedNames = selectedFactors.map((factor) => factor.label).join(', ');
-  return `선택 카드 ${selectedFactors.length}개: ${selectedNames}. 결과를 보려면\n옆의 결과 시뮬레이션 버튼을 누르세요.`;
+  return `${selectedFactors.length} card(s) ready — press Run simulation.`;
 }
 
 function renderMetrics(state) {
   const root = document.documentElement;
   root.style.setProperty('--power', `${state.power}%`);
-  root.style.setProperty('--damage', `${state.koreaDamage}%`);
+  root.style.setProperty('--damage', `${state.regionDamage}%`);
   root.style.setProperty('--storm-scale', `${(0.76 + state.power / 115).toFixed(2)}`);
   root.style.setProperty('--storm-speed', `${Math.max(3.2, 10.8 - state.power / 10).toFixed(2)}s`);
   root.style.setProperty('--wind-alpha', `${(0.15 + state.power / 145).toFixed(2)}`);
-  root.style.setProperty('--impact-scale', `${(0.62 + state.koreaDamage / 92).toFixed(2)}`);
+  root.style.setProperty('--impact-scale', `${(0.62 + state.regionDamage / 92).toFixed(2)}`);
   root.style.setProperty('--orbit-outer', `${(78 + state.power * 0.19).toFixed(1)}%`);
   root.style.setProperty('--orbit-middle', `${(58 + state.power * 0.17).toFixed(1)}%`);
   root.style.setProperty('--orbit-inner', `${(39 + state.power * 0.13).toFixed(1)}%`);
   root.style.setProperty('--rain-alpha-a', `${Math.min(0.86, 0.14 + state.power / 170).toFixed(2)}`);
   root.style.setProperty('--rain-alpha-b', `${Math.min(0.58, 0.06 + state.power / 260).toFixed(2)}`);
-  root.style.setProperty('--impact-opacity', `${Math.min(0.95, 0.2 + state.koreaDamage / 130).toFixed(2)}`);
+  root.style.setProperty('--impact-opacity', `${Math.min(0.95, 0.2 + state.regionDamage / 130).toFixed(2)}`);
 
   const powerLabel = getPowerLabel(state.power);
-  const damageLabel = getDamageLabel(state.koreaDamage);
+  const damageLabel = getDamageLabel(state.regionDamage);
 
   el.powerValue.textContent = state.power;
   el.powerLabel.textContent = powerLabel;
   el.intensityMetric.textContent = `${state.power} / 100`;
-  el.damageMetric.textContent = `${state.koreaDamage} / 100 · ${damageLabel}`;
-  el.scoreMetric.textContent = `${state.score}점`;
+  el.damageMetric.textContent = `${state.regionDamage} / 100 · ${damageLabel}`;
+  el.scoreMetric.textContent = `${state.score}`;
   el.analysisBox.textContent = formatAnalysis(state);
+  updateTrackMap(state.regionDamage);
 
   document.querySelectorAll('.factor-button').forEach((button) => {
     const isPressed = selected.has(button.dataset.factorId);
@@ -912,10 +1056,11 @@ function renderIdleMetrics() {
   root.style.setProperty('--impact-opacity', '0.16');
 
   el.powerValue.textContent = '--';
-  el.powerLabel.textContent = '대기 중';
-  el.intensityMetric.textContent = '시뮬레이션 전';
-  el.damageMetric.textContent = '시뮬레이션 전';
-  el.scoreMetric.textContent = '--점';
+  el.powerLabel.textContent = 'Waiting';
+  el.intensityMetric.textContent = '—';
+  el.damageMetric.textContent = '—';
+  el.scoreMetric.textContent = '—';
+  updateTrackMap(0);
 }
 
 function clearSimulationResult() {
@@ -932,15 +1077,14 @@ function escapeHtml(text) {
 
 function renderAnswerReview(state) {
   if (state.selectedFactors.length === 0) {
-    el.answerReview.innerHTML = '<strong>풀이: 내 선택이 태풍을 어떻게 바꿨을까?</strong><p>고른 카드가 없어요. 카드를 골라 다시 시뮬레이션하면, 각 선택이 태풍을 키우거나 약하게 만드는 과정을 단계별로 펼쳐 볼 수 있어요.</p>';
+    el.answerReview.innerHTML = '<strong>Card walkthrough</strong><p>Select cards and simulate to see cause → effect chains.</p>';
     return;
   }
 
   const items = state.selectedFactors.map((factor, index) => {
     const learn = FACTOR_LEARN[factor.id] || { chain: [factor.summary], impacts: [] };
     const isWeak = factor.type === 'weakness';
-    const answer = isWeak ? '약화 카드' : '강화 카드';
-    const arrow = isWeak ? '태풍을 약하게' : '태풍을 강하게';
+    const tag = isWeak ? 'Weakens' : 'Strengthens';
     const steps = learn.chain.map((step, i) => {
       const sep = i < learn.chain.length - 1 ? '<i class="learn-arrow" aria-hidden="true">↓</i>' : '';
       return `<span class="learn-step">${escapeHtml(step)}</span>${sep}`;
@@ -953,7 +1097,7 @@ function renderAnswerReview(state) {
         <summary>
           <span class="learn-ico">${factor.icon}</span>
           <span class="learn-name">${escapeHtml(factor.label)}</span>
-          <span class="learn-tag ${isWeak ? 'is-down' : 'is-up'}">${answer} · ${arrow}</span>
+          <span class="learn-tag ${isWeak ? 'is-down' : 'is-up'}">${tag}</span>
         </summary>
         <div class="learn-body">
           <div class="learn-chain">${steps}</div>
@@ -962,48 +1106,35 @@ function renderAnswerReview(state) {
       </details>`;
   }).join('');
 
-  const synergyLine = state.synergies.length
-    ? `<p class="learn-extra"><strong>같이 골라서 생긴 효과:</strong> ${state.synergies.map((item) => `${escapeHtml(item.label)}(${item.value > 0 ? '+' : ''}${item.value})`).join(', ')}</p>`
-    : '<p class="learn-extra">이번 조합에는 카드끼리 겹쳐 생기는 추가 효과는 없었어요.</p>';
-
   const top = state.selectedFactors.reduce((a, b) => (Math.abs(b.weight) > Math.abs(a.weight) ? b : a));
-  const riskNames = { windRisk: '강풍', rainRisk: '호우', surgeRisk: '해안' };
+  const riskNames = { windRisk: 'Wind', rainRisk: 'Rain', surgeRisk: 'Surge' };
   const topRiskKey = ['windRisk', 'rainRisk', 'surgeRisk'].reduce((a, b) => (state[b] > state[a] ? b : a));
-
-  let tip;
-  if (state.koreaDamage >= 62) tip = '피해를 줄이고 싶다면 약화 카드(육지 상륙·강한 연직 시어·건조 공기·차가운 해수)를 더 넣어 보세요. 어떤 카드가 가장 크게 깎는지 비교하면 원리가 보여요.';
-  else if (state.koreaDamage <= 22) tip = '아주 잘 막았어요! 이번엔 강화 카드를 넣어 태풍이 어떻게 세지는지 반대로 실험해 보면 더 잘 이해돼요.';
-  else tip = '약화 카드를 한두 개 더 넣으면 피해가 더 줄어요. 강화 카드를 빼는 것도 방법이에요.';
 
   const story = `
     <div class="learn-summary">
-      <p><strong>한눈에 보기</strong></p>
-      <p>이번 판에서 가장 크게 작용한 카드는 <b>${escapeHtml(top.label)}</b>(위력 ${top.weight > 0 ? '+' : ''}${top.weight})였어요.
-      그 결과 위험은 <b>${riskNames[topRiskKey]} 위험 ${state[topRiskKey]}/100</b>이 가장 높았어요.</p>
-      <p class="learn-formula">대한민국 피해도 = 강풍 ${state.windRisk}×0.46 + 호우 ${state.rainRisk}×0.34 + 해안 ${state.surgeRisk}×0.20 ≈ <b>${state.koreaDamage}/100</b></p>
-      <p class="learn-tip">${tip}</p>
+      <p>Top driver: <b>${escapeHtml(top.label)}</b> (${top.weight > 0 ? '+' : ''}${top.weight}). Highest risk: <b>${riskNames[topRiskKey]} ${state[topRiskKey]}</b>. Impact ≈ <b>${state.regionDamage}/100</b>.</p>
     </div>`;
 
-  el.answerReview.innerHTML = `<strong>풀이: 카드를 눌러 원인 → 결과를 펼쳐 보세요</strong>${items}${synergyLine}${story}`;
+  el.answerReview.innerHTML = `<strong>Card walkthrough</strong>${items}${story}`;
 }
 
 function renderResult(state, shouldFocus = false) {
-  const damageLabel = getDamageLabel(state.koreaDamage);
+  const damageLabel = getDamageLabel(state.regionDamage);
   el.resultScreen.hidden = false;
-  el.resultTitle.textContent = `대한민국 피해도: ${damageLabel} (${state.koreaDamage}/100)`;
-  el.resultSummary.textContent = `${getDamageTone(state.koreaDamage)} 아래 점수는 학습용 상대점수예요.`;
-  el.resultScore.textContent = `${state.score}점`;
-  el.resultPower.textContent = `${state.power} / 100`;
-  el.resultDamage.textContent = `${state.koreaDamage} / 100`;
+  el.resultTitle.textContent = `Impact: ${damageLabel} (${state.regionDamage})`;
+  el.resultSummary.textContent = '';
+  el.resultScore.textContent = `${state.score}`;
+  el.resultPower.textContent = `${state.power}`;
+  el.resultDamage.textContent = `${state.regionDamage}`;
 
   const riskItems = [
-    ['강풍 위험', state.windRisk, '중심기압 차와 순환 강도에 가까운 지표입니다.'],
-    ['호우 위험', state.rainRisk, '습윤 공기와 하층 수렴이 높을수록 증가합니다.'],
-    ['해안 위험', state.surgeRisk, '강한 바람·낮은 기압·해양 열 조건을 단순 반영합니다.'],
+    ['Wind', state.windRisk],
+    ['Rain', state.rainRisk],
+    ['Surge', state.surgeRisk],
   ];
 
-  el.riskList.innerHTML = riskItems.map(([label, value, description]) => `
-    <li><strong>${label}: ${value}/100</strong>${description}</li>
+  el.riskList.innerHTML = riskItems.map(([label, value]) => `
+    <li><strong>${label}</strong> ${value}/100</li>
   `).join('');
   renderAnswerReview(state);
   updateStorm3dScene(state);
@@ -1012,6 +1143,131 @@ function renderResult(state, shouldFocus = false) {
     el.resultScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
     el.resultScreen.focus({ preventScroll: true });
   }
+}
+
+function getScenarioList(mode) {
+  if (mode === 'historical') return SCENARIOS.historical;
+  if (mode === 'hypothetical') return SCENARIOS.hypothetical;
+  return [];
+}
+
+function renderScenarioPanel() {
+  const isPlay = scenarioMode === 'play';
+  el.scenarioIntro.hidden = true;
+  el.scenarioGrid.hidden = isPlay;
+  el.scenarioDetail.hidden = isPlay;
+
+  document.querySelectorAll('.scenario-tab').forEach((tab) => {
+    const active = tab.dataset.scenarioMode === scenarioMode;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+
+  if (isPlay) {
+    el.scenarioGrid.innerHTML = '';
+    el.scenarioDetail.innerHTML = '';
+    activeScenarioId = null;
+    return;
+  }
+
+  const list = getScenarioList(scenarioMode);
+  el.scenarioGrid.hidden = false;
+  el.scenarioGrid.innerHTML = list.map((scenario) => `
+    <button class="scenario-card" type="button" data-scenario-id="${scenario.id}" aria-pressed="${activeScenarioId === scenario.id}">
+      <span class="scenario-card__tag">${scenarioMode === 'historical' ? scenario.year || 'Historical' : 'What-if'}</span>
+      <strong>${escapeHtml(scenario.title)}</strong>
+    </button>
+  `).join('');
+
+  el.scenarioGrid.querySelectorAll('.scenario-card').forEach((button) => {
+    button.addEventListener('click', () => showScenarioDetail(button.dataset.scenarioId));
+  });
+
+  if (activeScenarioId) showScenarioDetail(activeScenarioId);
+}
+
+function showScenarioDetail(scenarioId) {
+  const list = [...SCENARIOS.historical, ...SCENARIOS.hypothetical];
+  const scenario = list.find((item) => item.id === scenarioId);
+  if (!scenario) return;
+
+  activeScenarioId = scenarioId;
+  el.scenarioGrid.querySelectorAll('.scenario-card').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.scenarioId === scenarioId));
+  });
+
+  const ref = scenario.reference;
+  const factorLabels = scenario.factors
+    .map((id) => factors.find((f) => f.id === id)?.label || id)
+    .map((label) => `<li>${escapeHtml(label)}</li>`)
+    .join('');
+
+  const sourceLink = scenario.source
+    ? `<p class="scenario-source"><a href="${scenario.source}" target="_blank" rel="noreferrer">HKO report</a></p>`
+    : '';
+
+  el.scenarioDetail.hidden = false;
+  el.scenarioDetail.innerHTML = `
+    <div class="scenario-detail__head">
+      <h3>${escapeHtml(scenario.title)}</h3>
+      ${scenario.year ? `<span class="scenario-year">${scenario.year}</span>` : ''}
+    </div>
+    <p>${escapeHtml(scenario.summary)}</p>
+    <p class="scenario-lesson">${escapeHtml(scenario.lesson)}</p>
+    <div class="scenario-reference">
+      <span>Reference</span>
+      <ul>
+        <li>Power <b>${ref.power}</b> · Impact <b>${ref.regionDamage}</b></li>
+        <li>Wind / Rain / Surge: <b>${ref.windRisk}</b> / <b>${ref.rainRisk}</b> / <b>${ref.surgeRisk}</b></li>
+      </ul>
+    </div>
+    <div class="scenario-factors">
+      <span>Cards</span>
+      <ul>${factorLabels}</ul>
+    </div>
+    ${sourceLink}
+    <div class="scenario-actions">
+      <button class="primary-action" type="button" id="loadScenarioButton">Load cards</button>
+      <button class="secondary-action" type="button" id="compareScenarioButton">Compare</button>
+    </div>
+    <p class="scenario-note" id="scenarioCompareNote" hidden></p>
+  `;
+
+  byId('loadScenarioButton').addEventListener('click', () => loadScenarioFactors(scenario));
+  byId('compareScenarioButton').addEventListener('click', () => compareScenario(scenario));
+}
+
+function loadScenarioFactors(scenario) {
+  selected.clear();
+  scenario.factors.forEach((id) => selected.add(id));
+  clearSimulationResult();
+  renderSelectionState();
+  el.scenarioIntro.textContent = `Loaded "${scenario.title}".`;
+  document.querySelector('.factor-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function compareScenario(scenario) {
+  const state = calculateState();
+  const ref = scenario.reference;
+  const note = byId('scenarioCompareNote');
+  if (!note) return;
+
+  note.hidden = false;
+  note.textContent = `Power ${state.power} vs ${ref.power} · Impact ${state.regionDamage} vs ${ref.regionDamage}.`;
+
+  if (state.selectedFactors.length === 0) {
+    note.textContent = 'Run your simulation first.';
+  }
+}
+
+function bindScenarioTabs() {
+  document.querySelectorAll('.scenario-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      scenarioMode = tab.dataset.scenarioMode;
+      activeScenarioId = null;
+      renderScenarioPanel();
+    });
+  });
 }
 
 function toggleFactor(id) {
@@ -1041,12 +1297,67 @@ function bindActions() {
   el.resetButton.addEventListener('click', resetGame);
 }
 
+function updateTrackMap(regionDamage = 0) {
+  if (!trackMap.map) return;
+  const radius = 22000 + regionDamage * 900;
+  const fill = regionDamage >= 62 ? 'rgba(255, 102, 102, 0.28)' : regionDamage >= 35 ? 'rgba(255, 189, 109, 0.24)' : 'rgba(104, 216, 255, 0.22)';
+  const stroke = regionDamage >= 62 ? '#ff6666' : regionDamage >= 35 ? '#ffbd6d' : '#7dffca';
+  trackMap.impact.setStyle({ radius, fillColor: fill, color: stroke, fillOpacity: 0.55, weight: 2 });
+}
+
+function initTrackMap() {
+  if (!el.trackMap || trackMap.map || typeof L === 'undefined') return;
+
+  trackMap.map = L.map(el.trackMap, {
+    center: HK_LATLNG,
+    zoom: 7,
+    scrollWheelZoom: false,
+    zoomControl: true,
+    attributionControl: true,
+  });
+
+  L.tileLayer(OSM_TILE_URL, {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(trackMap.map);
+
+  trackMap.track = L.polyline(TRACK_LATLNGS, {
+    color: '#7dffca',
+    weight: 4,
+    opacity: 0.9,
+    dashArray: '10 12',
+  }).addTo(trackMap.map);
+
+  trackMap.impact = L.circle(HK_LATLNG, {
+    radius: 22000,
+    color: '#68d8ff',
+    fillColor: 'rgba(104, 216, 255, 0.22)',
+    fillOpacity: 0.5,
+    weight: 2,
+  }).addTo(trackMap.map);
+
+  trackMap.marker = L.circleMarker(HK_LATLNG, {
+    radius: 6,
+    color: '#eef8ff',
+    fillColor: '#ffbd6d',
+    fillOpacity: 1,
+    weight: 2,
+  }).addTo(trackMap.map);
+
+  L.circleMarker(TRACK_LATLNGS[0], { radius: 4, color: '#7dffca', fillColor: '#7dffca', fillOpacity: 1, weight: 0 }).addTo(trackMap.map);
+  trackMap.map.fitBounds(trackMap.track.getBounds().pad(0.35));
+  updateTrackMap(0);
+}
+
 function init() {
   collectElements();
   renderFactorButtons();
   bindActions();
+  bindScenarioTabs();
+  renderScenarioPanel();
   renderIdleMetrics();
   renderSelectionState();
+  initTrackMap();
   initStorm3dScene();
 }
 

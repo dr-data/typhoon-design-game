@@ -11,7 +11,7 @@
 
 ## Overview
 
-ENSO Typhoon Design Game is an educational web game built for meteorology learning (KMA contest context).
+ENSO Typhoon Design Game is an educational web game focused on the Hong Kong region and Pearl River Delta.
 
 Players explore typhoon environments, inspect wind-flow conditions, and solve cause–effect design problems with interactive feedback.
 
@@ -20,6 +20,7 @@ Players explore typhoon environments, inspect wind-flow conditions, and solve ca
 - Real **GFS wind-flow** visualization
 - Cause–effect interactive problem flow
 - Card-based typhoon environment scenarios
+- Optional **historical** and **what-if** learning cases for Hong Kong region storms
 - Browser-ready demo on Vercel
 
 ## Stack
